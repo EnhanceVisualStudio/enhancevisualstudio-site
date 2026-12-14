@@ -64,12 +64,17 @@ async function runScenario(browser, pagePath, scenario) {
     await form.waitFor({ state: 'visible' });
     await page.locator('#name').fill(FIXTURE.name);
     await page.locator('#email').fill(FIXTURE.email);
-    await page.locator('#message').fill(FIXTURE.message);
+
     const booking = pagePath.includes('book');
+    if (booking) await page.locator('#next').click();
+    await page.locator('#message').fill(FIXTURE.message);
     await page.locator('#service').selectOption(booking ? 'events' : 'portraits');
     if (booking) {
       await page.locator('#package').selectOption('custom');
       await page.locator('#location').fill(FIXTURE.location);
+      await page.locator('#next').click();
+      await page.locator('#next').click();
+      await page.locator('[name=agreement]').check();
     }
     const button = form.locator('button[type="submit"]');
     const submittedRequest = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/inquiry' && request.method() === 'POST');

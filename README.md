@@ -150,3 +150,16 @@ For a deliberate preview-only pack, use
 Apply the generated footer and update native SmugMug menu destinations there;
 generating these files alone updates the repository artifacts.
 The native gallery service is independent of the existing booking integration.
+
+## December studio update
+
+Run node tests/studio.cjs alongside the form tests with the same local server
+and Playwright settings. The Worker suite now covers 58 checks. The current
+Worker requires booking consent and accepts two optional reduced RGB previews
+which it rebuilds as PNG attachments. No separate upload store is used.
+The verified-recipient binding cannot send client acknowledgments.
+
+Edit ALBUMS in tools/build_site.py to group approved PHOTOS by shoot.
+COLLECTIONS is empty until an offer is approved. Add only active rows using
+the documented tuple fields, remove expired offers and regenerate the site.
+Edit SESSION_GUIDE alongside SERVICES for new approved categories.

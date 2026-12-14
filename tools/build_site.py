@@ -8,8 +8,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://www.enhancevisualstudio.com"
 PREVIEW_ORIGIN = "https://codex-evs-redesign.enhancevisualstudio-site.pages.dev"
 EMAIL = "hello@enhancevisualstudio.com"
-PHONE = "+13233271806"
-PHONE_DISPLAY = "(323) 327-1806"
 SLOGAN = "Pose. Click. Enhance"
 COPYRIGHT = "©2026 Enhance Visual Studio - All Rights Reserved."
 # Enable only after signed-out HTTPS checks of the homepage, browse, and search.
@@ -96,8 +94,8 @@ PHOTOS = {
     14: (2048, 1365, "Guests gathered around a low picnic table at an outdoor engagement celebration", "Engagements"),
 }
 NAV = [
-    ("index.html", "Home"), ("events.html", "Events"), ("portfolio.html", "Portfolio"), ("packages.html", "Packages"),
-    ("about.html", "About"), ("contact.html", "Contact"),
+    ("index.html", "Home"), ("services.html", "Photography Services"), ("packages.html", "Packages"), ("portfolio.html", "Portfolio"),
+    ("about.html", "About"), ("collective.html", "Creative Collective"), ("contact.html", "Contact"),
 ]
 
 
@@ -125,6 +123,8 @@ def page(path, title, description, content, *, noindex=False):
         f'<a href="{link_prefix}{url}"{current if path == url else ""}>{label}</a>'
         for url, label in NAV
     )
+    submenu = "".join(f'<a href="{link_prefix}services.html#{anchor}">{escape(group)}</a>' for group, anchor in SERVICE_ANCHORS.items())
+    links = links.replace('>Photography Services</a>', f'>Photography Services</a><details class="dropdown"><summary aria-label="Browse categories">⌄</summary><div>{submenu}<a href="{link_prefix}seasonal.html">Seasonal collections</a></div></details>')
     booking_current = ' aria-current="page"' if path == "book.html" else ""
     socials = "".join(f'<a href="{url}">{name}</a>' for name, url in SOCIALS)
     schema = json.dumps({
@@ -135,7 +135,6 @@ def page(path, title, description, content, *, noindex=False):
         "url": SITE + "/",
         "email": EMAIL,
         "logo": SITE + "/assets/enhance-visual-studio-logo.webp",
-        "telephone": PHONE,
         "image": SITE + "/images/display/9-960.jpg",
         "slogan": SLOGAN,
         "description": "Bay Area photography studio for portraits, celebrations, and commercial work.",
@@ -162,7 +161,7 @@ def page(path, title, description, content, *, noindex=False):
   <link rel="icon" href="{link_prefix}assets/evs-icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
   <link rel="stylesheet" href="{link_prefix}style.css">
   <script type="application/ld+json">{schema}</script>
   <script type="module" src="{link_prefix}script.js"></script>
@@ -191,22 +190,13 @@ def page(path, title, description, content, *, noindex=False):
         <div><p class="footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p><p>San Francisco Bay Area, California</p></div>
         <div>
           <a href="mailto:{EMAIL}">{EMAIL}</a>
-          <div><a href="tel:{PHONE}">{PHONE_DISPLAY}</a></div>
           <div class="footer-links">{socials}</div>
         </div>
-        <div class="footer-links"><a href="{link_prefix}events.html">Event galleries</a><a href="{link_prefix}book.html">Book a session</a><a href="{link_prefix}policies.html">Booking policies</a></div>
+        <div class="footer-links"><a href="{link_prefix}events.html">Client Galleries</a><a href="{link_prefix}faq.html">FAQs</a><a href="{link_prefix}privacy.html">Privacy Policy</a><a href="{link_prefix}policies.html">Terms of Booking</a></div>
       </div>
     </div>
     <p class="copyright">{COPYRIGHT}</p>
   </footer>
-  </div>
-  <div class="call-dock">
-    <a class="floating-call" href="tel:{PHONE}" aria-label="Call now: Enhance Visual Studio at {PHONE_DISPLAY}">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2c1.1.4 2.3.6 3.6.6a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.2 1z"/>
-      </svg>
-      <span>Call Now</span>
-    </a>
   </div>
 </body>
 </html>
@@ -233,6 +223,18 @@ def cta(title, copy, url="book.html", label="Book a session"):
     </div></section>'''
 
 
+ALBUMS = {"silver": ("Silver & sequins", [1,2]), "garden": ("The garden engagement", [10,11,12,13,14])}
+# Only add approved campaigns. Each row contains title, image ID, description,
+# approved price text, dates, inclusions and the associated service slug.
+COLLECTIONS = []
+
+
+def seasonal():
+    cards = "".join(f'<article class="service-card">{photo(image,"40vw")}<h3>{escape(title)}</h3><p>{escape(description)}</p><p>{escape(price)} · {escape(dates)}</p><p>{escape(inclusions)}</p><a class="text-link" href="book.html?service={slug}&amp;collection={i}">Request this collection</a></article>'
+                    for i,(title,image,description,price,dates,inclusions,slug) in enumerate(COLLECTIONS))
+    return '<section class="section"><div class="wrap"><p class="eyebrow">Studio calendar</p><h2>Seasonal collections</h2>' + (cards or '<p>No limited sessions are open right now.</p><a class="text-link" href="contact.html">Ask about upcoming dates ↗</a>') + '</div></section>'
+
+
 def home():
     white_text, gold_text = SLOGAN.rsplit(" ", 1)
     return f'''
@@ -242,16 +244,16 @@ def home():
       <div class="wrap hero-inner">
         <p class="eyebrow"><span class="gold-rule"></span>San Francisco Bay Area</p>
         <h1 id="home-title">{white_text} <span>{gold_text}</span></h1>
-        <p class="hero-description">Portraits, celebrations, and commercial photography.</p>
+        <p class="hero-description">Portraits in striking light. Editorial photography in the Bay Area.</p>
         <div class="actions">
           <a class="button" href="book.html">Book a session <span aria-hidden="true">↗</span></a>
-          <a class="button button-ghost" href="portfolio.html">View portfolio</a>
+          <a class="button button-ghost" href="portfolio.html">Explore Portfolio</a>
         </div>
       </div>
     </section>
     <section class="section work-section"><div class="wrap">
       <div class="section-heading">
-        <div><h2>Selected <em>photography.</em></h2></div>
+        <div><h2>Photography <em>experiences.</em></h2></div>
         <a class="text-link" href="portfolio.html">View full portfolio <span aria-hidden="true">↗</span></a>
       </div>
       <div class="work-grid">
@@ -260,6 +262,19 @@ def home():
         <a class="work-tile wide" href="portfolio.html?category=engagements">{photo(14, '(max-width: 700px) 90vw, 45vw')}<span>Engagements <b aria-hidden="true">↗</b></span></a>
       </div>
     </div></section>
+    <section class="section"><div class="wrap">
+      <p class="eyebrow">Why Enhance Visual Studio</p><h2>Behind the <em>camera.</em></h2>
+      <p class="lead">Our Bay Area photographer starts with how you want to feel in the frame. From the first pose to the final edit, we shape the light and guide your movement in the studio or on location.</p>
+      <a class="text-link" href="about.html">About the studio ↗</a>
+      <div class="sequence">
+        <article><p class="eyebrow">01 / Choose Your Enhancement</p><p>Compare looks, shooting time and finished photographs.</p></article>
+        <article><p class="eyebrow">02 / Plan Your Session</p><p>Share your dates, wardrobe ideas and setting.</p></article>
+        <article><p class="eyebrow">03 / {SLOGAN}</p><p>Follow our posing cues, then revisit your edited images in a private gallery.</p></article>
+      </div>
+      <div class="section-heading"><h2>Selected <em>work.</em></h2><a class="text-link" href="portfolio.html">Full portfolio ↗</a></div>
+      <div class="spread"><a href="portfolio.html?category=editorial">{photo(8,"60vw")}</a><a href="portfolio.html?category=portraits">{photo(6,"30vw")}</a></div>
+    </div></section>
+    {seasonal()}
     <section class="section event-feature"><div class="wrap event-split">
       <div>{photo(14, "(max-width: 760px) 90vw, 48vw")}</div>
       <div class="event-copy">
@@ -276,7 +291,7 @@ def home():
       <div><h2>Find your session.</h2><p>Compare portrait packages or explore photography for an event, business, or special occasion.</p></div>
       <div class="actions">
         <a class="button" href="packages.html">View packages <span aria-hidden="true">↗</span></a>
-        <a class="button button-ghost" href="services.html">Photography services</a>
+        <a class="button button-ghost" href="book.html">Book a Session</a>
       </div>
     </div></section>'''
 
@@ -314,6 +329,33 @@ def events():
     {cta("Bring your next event into focus.", "Photography for celebrations, gatherings, and the moments in between.", "book.html?service=events&amp;package=custom", "Book a photographer")}"""
 
 
+SESSION_GUIDE = {
+    "portraits": ("A portrait that feels like you", "Tell us where the photograph will live. A wall print leaves room for movement and setting, while a profile portrait brings the expression forward.", 9),
+    "studio": ("Start with the light", "Bring an outfit idea or a color you love. We can use the backdrop to echo that shade or create contrast around your silhouette.", 2),
+    "maternity": ("Comfort comes first", "Would you prefer a quiet studio setting or an outdoor portrait? Tell us who will join you and any posing preferences."),
+    "family": ("Room to play", "Share the ages of the children and the combinations of relatives you want together. Include a familiar place or activity that puts everyone at ease."),
+    "graduation": ("Beyond the cap and gown", "Choose a meaningful campus spot and tell us about your regalia, guests and announcement deadline."),
+    "editorial": ("Build a visual story", "Share your palette, styling references and intended crops. A close beauty frame and a full-length look each call for a different approach to light.", 3),
+    "couples": ("Choose a place with a story", "Think of a walk, a picnic or the spot where you met. Tell us if you want quiet portraits together or a celebration with friends.", 11),
+    "birthdays": ("Portrait or party?", "For a styled portrait, share your wardrobe and color ideas. For a gathering, include the venue, guest count and moments to catch."),
+    "weddings": ("A first look at the timeline", "For an engagement session, share your preferred setting. For wedding coverage, include the ceremony and reception locations, key traditions and approximate hours.", 10),
+    "events": ("Map the moments", "Send a run of show with arrivals, speeches and group portraits. It helps us plan where to be when the room comes together.", 14),
+    "headshots": ("Frame your profile", "Tell us about the role, background requirements and where your portrait will appear. For teams, include the number of people and any existing style guide."),
+    "branding": ("Plan for real placements", "List the places your portraits will appear, from a homepage banner to a square social profile. Bring examples of the colors and textures associated with your work."),
+    "food": ("From kitchen to menu", "Share the dish list, plating schedule and where the images will appear. Include any interior or ingredient details you want alongside the finished dishes."),
+    "real-estate": ("Walk us through the space", "Include approximate square footage, access times, room count and the details that distinguish the property."),
+    "product": ("Show texture and scale", "Send a product count, intended uses and preferred angles. Tell us which finishes, packaging details or styling elements matter most."),
+}
+
+
+def service_story(slug):
+    heading, copy, *images = SESSION_GUIDE[slug]
+    if images:
+        caption = "Engagement celebration" if slug in ("couples","weddings","events") else "Studio selection"
+        return f'<section class="wrap section about-grid"><figure>{photo(images[0],"45vw")}<figcaption>{caption}</figcaption></figure><div><h2>{heading}</h2><p>{copy}</p><a class="text-link" href="portfolio.html">Explore Portfolio ↗</a></div></section>'
+    return f'<section class="wrap section"><h2>{heading}</h2><p class="lead">{copy}</p></section>'
+
+
 def services():
     group_links = "".join(
         f'<a href="#{SERVICE_ANCHORS[name]}">{escape(name)}</a>' for name in SERVICES
@@ -327,7 +369,7 @@ def services():
             label = "Book a session" if fixed_price else "Request a Custom Quote"
             cards.append(f"""
             <article class="service-card">
-              <h3>{escape(service)}</h3><p>{escape(copy)}</p>
+              <h3><a href="{slug}-photography.html">{escape(service)}</a></h3><p>{escape(copy)}</p>
               <a class="text-link" href="book.html?service={slug}{query}">{label} <span aria-hidden="true">↗</span></a>
             </article>""")
         sections.append(f"""
@@ -344,7 +386,7 @@ def portfolio():
     labels = {
         "Portraits": "Portraits",
         "Studio": "Studio Photography",
-        "Engagements": "Weddings & Engagements",
+        "Engagements": "Engagements",
         "Editorial": "Fashion & Editorial",
     }
     available = {tag for photo_data in PHOTOS.values() for tag in photo_data[3:]}
@@ -353,13 +395,15 @@ def portfolio():
         f'<button type="button" data-filter="{name.lower()}" aria-pressed="{str(name == "All").lower()}">{escape(labels.get(name, name))}</button>'
         for name in categories
     )
+    albums = "".join(f'<option value="{key}">{escape(title)}</option>' for key,(title,_) in ALBUMS.items())
     figures = []
-    for number in [9, 3, 1, 10, 11, 7, 14, 4, 8, 12, 2, 6, 13, 5]:
+    for number in dict.fromkeys([9, 3, 1, 10, 11, 7, 14, 4, 8, 12, 2, 6, 13, 5, *PHOTOS]):
         tags = PHOTOS[number][3:]
+        membership = " ".join(k for k,(_,photos) in ALBUMS.items() if number in photos)
         tag_keys = " ".join(tag.lower() for tag in tags)
         img = photo(number, "(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw", eager=number in [9, 3, 1])
         figures.append(f'''
-        <figure data-categories="{tag_keys}">
+        <figure data-albums="{membership}" data-categories="{tag_keys}">
           <a class="gallery-image" href="images/{number}.jpg">{img}</a>
           <figcaption>{escape(" / ".join(labels.get(tag, tag) for tag in tags))}</figcaption>
         </figure>''')
@@ -367,6 +411,7 @@ def portfolio():
     <section class="wrap" aria-label="Photographs">
       <div class="portfolio-gateway"><p>Looking for a complete event gallery?</p><a class="text-link" href="events.html">Find your event</a></div>
       <div class="filter-bar" id="gallery-filters" role="group" aria-label="Filter photographs" hidden>{filters}</div>
+      <label>Photoshoot <select id="album"><option value="">All shoots</option>{albums}</select></label>
       <p id="gallery-count" class="gallery-count" role="status" hidden></p>
       <div class="gallery" id="gallery">{"".join(figures)}</div>
     </section>
@@ -400,6 +445,7 @@ def packages():
         </article>''')
     return intro("Photography pricing", "Packages.", "Compare session time, locations and retouched images to find the right fit.", compact=True) + f'''
     <section class="section package-section"><div class="wrap card-grid">{"".join(cards)}</div></section>
+    <p class="wrap lead">Photography fees cover the listed session and edits. We guide posing and discuss your concept before shooting. Allow 7–14 business days for typical delivery. Ask for a separate estimate for studio rental, travel, production or express editing where applicable.</p>
     <div class="wrap package-links">
       <a class="text-link" href="policies.html">Booking policies <span aria-hidden="true">↗</span></a>
       <a class="text-link" href="services.html">All photography services <span aria-hidden="true">↗</span></a>
@@ -407,8 +453,32 @@ def packages():
     {cta("Specialty photography.", "Request a tailored quote for events, weddings, commercial photography, and other specialty sessions.", "book.html?package=custom", "Request a Custom Quote")}'''
 
 
-def request_form(booking):
-    kind = "booking" if booking else "contact"
+def request_form(booking, collective=False):
+    kind = "booking" if booking else "collective" if collective else "contact"
+    identity = """
+      <div class="form-grid"><label>Your phone (optional)<input type="tel" name="phone" maxlength="30" autocomplete="tel"></label>
+      <label>Instagram (optional)<input name="instagram" maxlength="60"></label></div>
+      <label>Preferred contact<select name="contactMethod"><option>Email</option><option>Email, then phone</option></select></label>
+    """
+    collaboration = """
+      <label>Creative profession<input name="profession" required maxlength="90"></label>
+      <label>Location<input name="city" required maxlength="100"></label>
+      <label>Instagram or portfolio link<input name="portfolio" required maxlength="250"></label>
+      <label>Experience<input name="experience" maxlength="240" required></label>
+      <label>Additional information (optional)<input name="notes" maxlength="200"></label>
+    """
+    inspiration = '<label>Optional photo previews (up to two, 8 MB each)<input type="file" id="photos" multiple accept="image/jpeg,image/png,image/webp"></label><p class="field-note">JPEG, PNG or WebP. We send reduced previews to the studio by email.</p><label>Optional private image link (HTTPS)<input type="url" pattern="https://.+" name="inspiration" maxlength="350"></label><p class="field-note">Or send images by email with your request reference.</p>'
+    steps = """
+      </section><section hidden data-step><h2>Personalize</h2>
+      <p>Tell us what to include in your quote. We’ll confirm availability and pricing by email.</p>
+      <label>Requests for additional edits, time, looks, people, studio rental, travel or express delivery (optional)<textarea name="extras" maxlength="300"></textarea></label>
+      </section><section hidden data-step><h2>Review your request</h2>
+      <div id="review"></div>
+      <p>This request does not reserve a date. No payment is taken here. A non-refundable retainer is required to book.</p>
+      <label><input type="checkbox" name="agreement" required> I agree to the <a href="policies.html" target="_blank" rel="noopener">Terms of Booking</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label></section>
+      <button class="button button-ghost" type="button" id="back">Back</button>
+      <button class="button" type="button" id="next">Continue →</button>
+    """
     options = "".join(
         f'<optgroup label="{escape(group, quote=True)}">' + "".join(
             f'<option value="{slug}">{escape(name)}</option>' for slug, name, _ in entries
@@ -425,23 +495,31 @@ def request_form(booking):
         <div><label for="preferredDate">Preferred date <small>(optional)</small></label><input type="date" id="preferredDate" name="preferredDate"></div>
         <div><label for="alternateDate">Alternate date <small>(optional)</small></label><input type="date" id="alternateDate" name="alternateDate"></div>
       </div>
+      <label>Preferred time (Pacific)<input type="time" name="time"></label>
+      <label>Setting<select name="setting"><option>Undecided</option><option>Studio</option><option>On location</option></select></label>
+      <div class="form-grid"><label>Participants<input type="number" min="1" max="9999" name="people"></label><label>Outfits<input type="number" min="0" max="999" name="looks"></label></div>
       <label for="location">Project location</label>
       <input id="location" name="location" maxlength="200" placeholder="City, venue, or to be determined" required>
 ''' if booking else ""
     return f'''
     <form class="request-form" data-kind="{kind}" hidden>
-      <h2>{"Project details" if booking else "Send an inquiry"}</h2>
+      {'<p class="eyebrow" id="progress" tabindex="-1"></p><section data-step>' if booking else ''}
+      <h2>{"Your details" if booking else "Apply" if collective else "Send an inquiry"}</h2>
       <div class="form-grid">
         <div><label for="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>
         <div><label for="email">Email address</label><input type="email" id="email" name="email" autocomplete="email" maxlength="254" required></div>
       </div>
-      <label for="service">Service</label>
-      <select name="service" id="service" {"required" if booking else ""}><option value="">{"Choose a service" if booking else "General inquiry"}</option>{options}</select>
+      {identity if booking else collaboration if collective else ""}
+      {'</section><section hidden data-step><h2>Your session</h2>' if booking else ''}
+      <div {"hidden" if collective else ""}><label for="service">Service</label>
+      <select name="service" id="service" {"required" if booking else ""}><option value="">{"Choose a service" if booking else "General inquiry"}</option>{options}</select></div>
       {booking_fields}
-      <label for="message">{"Tell us about your project" if booking else "Your message"}</label>
-      <textarea id="message" name="message" rows="5" minlength="10" maxlength="3000" required></textarea>
+      <label for="message">{"Your creative vision" if booking else "Collaboration interests" if collective else "Your message"}</label>
+      <textarea id="message" name="message" rows="5" minlength="10" maxlength="1400" required></textarea>
+      {inspiration if booking or collective else ""}
+      {steps if booking else ""}
       <div class="request-trap" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-      <button type="submit" class="button">{"Send booking request" if booking else "Send inquiry"} <span aria-hidden="true">↗</span></button>
+      <button type="submit" class="button">{"Send booking request" if booking else "Send application" if collective else "Send inquiry"} <span aria-hidden="true">↗</span></button>
       <p class="form-status" role="status" aria-live="polite"></p>
     </form>
     <noscript><p>To send a request with JavaScript disabled, email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p></noscript>'''
@@ -478,7 +556,7 @@ def build_smugmug_customization(site_origin=SITE):
     navigation = '<nav class="evs-gallery-nav" aria-label="Primary">' + "".join(nav) + "</nav>\n"
     footer = f"""<footer class="evs-gallery-footer">
   <div><p class="evs-footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p><p>San Francisco Bay Area, California</p></div>
-  <div><a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="tel:{PHONE}" aria-label="Call Enhance Visual Studio at {PHONE_DISPLAY}">{PHONE_DISPLAY}</a></div>
+  <div><a href="mailto:{EMAIL}">{EMAIL}</a></div>
   <nav aria-label="Social media">{"".join(f'<a href="{url}">{name}</a>' for name, url in SOCIALS)}</nav>
   <p><a href="{site_origin}/">Main website</a> · <a href="{site_origin}/book">Book a Photographer</a> · <a href="{site_origin}/policies">Booking policies</a></p>
   <p class="evs-copyright">{COPYRIGHT}</p>
@@ -516,20 +594,34 @@ def build(smugmug_site_origin=SITE):
     page("contact.html", "Contact", "Contact Enhance Visual Studio for photography and session inquiries in the San Francisco Bay Area.", inquiry(False))
     policy_cards = "".join(f'<article class="service-card"><h2>{name}</h2><p>{copy}</p></article>' for name, copy in POLICIES)
     page("policies.html", "Booking Policies", "Read Enhance Visual Studio’s photography booking and delivery policies.",
-         intro("Photography sessions", "Booking policies.", "Review retainers, scheduling, delivery and creative direction before reserving your session.") +
+         intro("Photography sessions", "Terms of Booking.", "Review retainers, scheduling, delivery and creative direction before reserving your session.") +
          f'<section class="section"><div class="wrap card-grid policy-grid">{policy_cards}</div></section>' +
          cta("Planning a photography session?", "Compare packages and select a session that fits your project.", "packages.html", "View packages"))
 
     catalog = {
         "services": {slug: name for entries in SERVICES.values() for slug, name, _ in entries},
         "packages": {"custom": "Custom quote", **{slug: f"{name} · ${price}" for slug, (name, price, _, _) in PACKAGES.items()}},
+        "collections": [row[0] for row in COLLECTIONS],
+        "prices": {key: values[1] for key,values in PACKAGES.items()},
         "packageServices": PACKAGE_SERVICES,
     }
     (ROOT / "assets" / "booking-catalog.mjs").write_text(
         "// Generated by tools/build_site.py.\nexport const catalog = " + json.dumps(catalog, indent=2, ensure_ascii=False) + ";\n",
         encoding="utf-8",
     )
-    urls = ["", "events.html", "services.html", "portfolio.html", "about.html",
+    extra = ["collective", "seasonal", "privacy", "faq"]
+    page("seasonal.html","Seasonal Photography","Check the Bay Area studio calendar for limited sessions.",intro("Bay Area photography","Studio calendar.","Explore limited photography sessions as dates become available.") + seasonal())
+    page("privacy.html","Privacy Policy","How studio requests and private galleries work.",intro("Privacy Policy","Your inquiry.","The studio receives your form details and optional image previews by email through Cloudflare to respond to your request. The site uses network information to limit spam. Only share links you have permission to share. Leave out payment information.") + cta("Private galleries","Edited photographs are delivered through private SmugMug galleries. Contact us about access, image use or your information.","contact.html","Contact the studio"))
+    questions = [("Is my date reserved?", "A request starts a conversation. The studio must confirm availability and receive your non-refundable retainer."),("What if my plans change?",POLICIES[2][1]),("When will I see my photographs?",POLICIES[4][1]),("Can I request RAW files?",POLICIES[5][1]),("Where is my gallery?","Use your private delivery link or request it through Client Galleries.")]
+    page("faq.html","Photography FAQs","Booking, scheduling and gallery questions.",intro("Studio guide","Frequently asked questions.","From the first inquiry to your private gallery.") + '<section class="wrap section">' + "".join(f'<details class="answer"><summary>{q}</summary><p>{a}</p></details>' for q,a in questions) + '</section>' + cta("Review the details","Read our scheduling, creative direction and delivery terms.","policies.html","Terms of Booking"))
+    page("collective.html","Enhance Creative Collective","Apply to collaborate on Bay Area photography projects.",intro("Bay Area collaborations","Enhance Creative Collective","Models, makeup artists, hair and fashion stylists, designers, creative directors, photographers and content creators are welcome to share a concept.") + '<section class="section wrap inquiry-grid"><aside><h2>Pitch a shoot.</h2><p>Tell us what you bring to the set and who you’d like to work with. Applying does not guarantee a collaboration, compensation or representation.</p></aside><div>' + request_form(False, True) + '</div></section>')
+    for entries in SERVICES.values():
+        for slug,name,copy in entries:
+            route = slug+"-photography"
+            extra.append(route)
+            choices = "".join(f'<a class="text-link" href="book.html?service={slug}&amp;package={key}">{PACKAGES[key][0]} · ${PACKAGES[key][1]}</a>' for key in PACKAGE_SERVICES.get(slug,[]))
+            page(route+".html", name+" in the Bay Area", copy+" San Francisco Bay Area.", intro("San Francisco Bay Area",name,copy) + service_story(slug) + '<div class="wrap actions">'+choices+'</div>' + cta("Plan your session","Share your preferred setting, dates and the photographs you have in mind.","book.html?service="+slug,"Request a Quote") + '<div class="wrap section"><a class="text-link" href="services.html">All photography services</a></div>')
+    urls = extra + ["", "events.html", "services.html", "portfolio.html", "about.html",
             "packages.html", "book.html", "contact.html", "policies.html"]
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

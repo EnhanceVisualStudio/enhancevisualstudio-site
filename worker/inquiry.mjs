@@ -1,3 +1,4 @@
+import { preview } from "./preview.mjs";
 import { catalog } from "../assets/booking-catalog.mjs";
 
 const INBOX = "hello@enhancevisualstudio.com";
@@ -47,16 +48,16 @@ function failure(status, error, extra) {
   return reply(status, { ok: false, error }, extra);
 }
 
-async function readPayload(request) {
+async function readPayload(request, limit) {
   const reader = request.body?.getReader();
   if (!reader) throw new SyntaxError("Empty body");
-  const buffer = new Uint8Array(MAX_BYTES);
+  const buffer = new Uint8Array(limit);
   let size = 0;
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (size + value.byteLength > MAX_BYTES) {
+      if (size + value.byteLength > limit) {
         await reader.cancel();
         throw new RangeError("Request too large");
       }
@@ -83,19 +84,22 @@ function validate(input) {
 
   const fields = {
     kind: 16, name: 120, email: 254, service: 64, package: 48, message: 3000,
+    phone: 30, instagram: 60, contactMethod: 24, time: 5, setting: 20, people: 4, looks: 3,
+    extras: 300, agreement: 3, profession: 90, city: 100, portfolio: 250, experience: 240,
+    notes: 200, inspiration: 350,
     location: 200, preferredDate: 10, alternateDate: 10, website: 200,
   };
   const data = {};
   for (const [key, limit] of Object.entries(fields)) {
     const value = Object.hasOwn(input, key) ? input[key] : "";
     if (typeof value !== "string" || value.length > limit ||
-        (key === "message" ? /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/ : /[\x00-\x1F\x7F]/).test(value)) {
+        (["message","extras"].includes(key) ? /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/ : /[\x00-\x1F\x7F]/).test(value)) {
       return { error: "One or more fields contain invalid characters or exceed the allowed length." };
     }
     data[key] = value.trim();
   }
 
-  if (data.website || !["booking", "contact"].includes(data.kind)) {
+  if (data.website || !["booking", "contact", "collective"].includes(data.kind)) {
     return { error: "This request could not be accepted." };
   }
   if (!data.name || !/^[^\s@<>(),:;"\x00-\x1F]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(data.email) ||
@@ -106,7 +110,17 @@ function validate(input) {
     return { error: "Choose a service from the list." };
   }
 
+  if (data.inspiration && !/^https:\/\/[^\s]+$/i.test(data.inspiration)) return {error:"Use an HTTPS image link."};
+  if (data.kind === "collective" && !(data.profession && data.city && data.portfolio && data.experience)) {
+    return {error:"Complete the collaboration application."};
+  }
   if (data.kind === "booking") {
+    if (data.agreement !== "on") return {error:"Please review and accept the booking terms and privacy policy."};
+    if ((data.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.time)) ||
+        (data.people && !/^[1-9]\d*$/.test(data.people)) || (data.looks && !/^\d+$/.test(data.looks)) ||
+        !["","Studio","Undecided","On location"].includes(data.setting) ||
+        !["","Email","Email, then phone"].includes(data.contactMethod) ||
+        (data.contactMethod === "Email, then phone" && !data.phone)) return {error:"Check the session details and preferred contact information."};
     if (!data.service || !data.location) return { error: "Choose a service and enter the project location." };
     const available = catalog.packageServices[data.service] || [];
     if (data.package !== "custom" && !available.includes(data.package)) {
@@ -141,7 +155,8 @@ export default {
     if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
       return failure(415, "Use JSON to submit this request.");
     }
-    if (Number(request.headers.get("Content-Length")) > MAX_BYTES) {
+    const limit = request.headers.get("X-EVS-Previews") === "1" ? 1900000 : MAX_BYTES;
+    if (Number(request.headers.get("Content-Length")) > limit) {
       return failure(413, "This request is too large.");
     }
 
@@ -163,7 +178,7 @@ export default {
 
     let input;
     try {
-      input = await readPayload(request);
+      input = await readPayload(request, limit);
     } catch (error) {
       if (error instanceof RangeError) return failure(413, "This request is too large.");
       return failure(400, "This request could not be read.");
@@ -172,8 +187,18 @@ export default {
     const { data, error } = validate(input);
     if (error) return failure(400, error);
 
+    let attachments = [];
+    if (input.images !== undefined) {
+      if (data.kind === "contact" || !Array.isArray(input.images) || input.images.length > 2) return failure(400,"Invalid image count.");
+      try {
+        attachments = await Promise.all(input.images.map(preview));
+      } catch {
+        return failure(400,"Check your reference images and try again.");
+      }
+    }
+    const reference = "EVS-" + crypto.randomUUID().slice(0, 13).toUpperCase();
     const booking = data.kind === "booking";
-    const subject = booking ? "New Enhance Visual Studio booking request" : "New Enhance Visual Studio inquiry";
+    const subject = reference + " " + (data.kind === "collective" ? "Creative Collective application" : booking ? "New Enhance Visual Studio booking request" : "New Enhance Visual Studio inquiry");
     const lines = [
       subject, "", "Name: " + data.name, "Email: " + data.email,
       "Service: " + (catalog.services[data.service] || "General inquiry"),
@@ -184,6 +209,11 @@ export default {
       "Preferred date: " + (data.preferredDate || "Not provided"),
       "Alternate date: " + (data.alternateDate || "Not provided"),
     );
+    const details = booking ? ["phone","instagram","contactMethod","time","setting","people","looks","extras","agreement"] :
+      data.kind === "collective" ? ["profession","city","portfolio","experience","notes"] : [];
+    for (const key of [...details,"inspiration"]) {
+      if (data[key]) lines.push((key === "time" ? "Pacific time" : key) + ": " + data[key]);
+    }
     lines.push("", data.message);
 
     try {
@@ -192,6 +222,7 @@ export default {
         to: INBOX,
         replyTo: data.email,
         subject,
+        ...(attachments.length ? {attachments} : {}),
         text: lines.join("\n"),
       });
       if (!receipt?.messageId) {
@@ -205,9 +236,10 @@ export default {
 
     return reply(200, {
       ok: true,
-      message: booking
+      reference,
+      message: reference + " · " + (booking
         ? "Your request was sent. The studio will reply by email to discuss availability and next steps."
-        : "Your inquiry was sent. The studio will reply to the email address you provided.",
+        : "Your inquiry was sent. The studio will reply to the email address you provided."),
     });
   },
 };

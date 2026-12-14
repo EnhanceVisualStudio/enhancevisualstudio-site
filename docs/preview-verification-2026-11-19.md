@@ -11,7 +11,7 @@ at 320/390/768/1440 px. Another 45 local header/footer checks covered 1080 px.
 All 14 portfolio photographs, five filters, keyboard lightbox controls, 15
 photography service selections, package compatibility and approved $200/$350/$550
 prices were checked. The official logo, exact Pose. Click. Enhance slogan,
-centered copyright and Call Now link are preserved. Main-site navigation
+centered copyright is preserved. Main-site navigation
 exposes no private SmugMug trial links.
 
 The private preview Worker and Pages preview service binding processed real

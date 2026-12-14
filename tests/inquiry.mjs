@@ -48,7 +48,7 @@ export async function run({ repoRoot = DEFAULT_REPO_ROOT, requireStructuredLogs 
   console.error = (...args) => records.push(args);
 
   const payload = {
-    kind: "booking", name: "Private Test Person", email: "private-test@example.com",
+    agreement: "on", kind: "booking", name: "Private Test Person", email: "private-test@example.com",
     service: "studio", package: "essential", location: "Private Test Location",
     preferredDate: "2096-02-29", alternateDate: "",
     message: "Private test project details should never appear in logs.", website: "",
@@ -109,6 +109,10 @@ export async function run({ repoRoot = DEFAULT_REPO_ROOT, requireStructuredLogs 
 
   try {
     const cases = [
+      ["missing consent", {...payload,agreement:""}, {}, 400],
+      ["bad preview", {...payload,images:[{width:481,height:1,pixels:""}]}, {}, 400],
+      ["bad time", {...payload,time:"25:15"}, {}, 400],
+      ["incomplete application", {...payload,kind:"collective"}, {}, 400],
       ["booking", payload, {}, 200],
       ["contact", { kind: "contact", name: payload.name, email: payload.email, message: payload.message }, {}, 200],
       ["custom event", { ...payload, service: "events", package: "custom" }, {}, 200],

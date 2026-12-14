@@ -35,10 +35,21 @@ if (filterBar) {
   let index = 0;
   let opener;
 
+  const album = document.querySelector("#album");
+  album.addEventListener("change", () => filter("all"));
+  let start;
+  photo.addEventListener("touchstart", e => { start = e.touches.length === 1 ? e.touches[0] : null; });
+  photo.addEventListener("touchend", e => {
+    if (!start) return;
+    const delta = e.changedTouches[0].clientX - start.clientX;
+    if (Math.abs(delta) > 55 && Math.abs(delta) > Math.abs(e.changedTouches[0].clientY - start.clientY)) updatePhoto(delta > 0 ? -1 : 1);
+    start = null;
+  });
+
   function filter(category) {
     filters.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.filter === category)));
     figures.forEach((figure) => {
-      figure.hidden = category !== "all" && !figure.dataset.categories.split(" ").includes(category);
+      figure.hidden = album.value ? !figure.dataset.albums.split(" ").includes(album.value) : category !== "all" && !figure.dataset.categories.split(" ").includes(category);
     });
     visible = figures.filter((figure) => !figure.hidden).map((figure) => figure.querySelector("a"));
     for (const control of lightbox.querySelectorAll("[data-advance]")) {
@@ -61,7 +72,7 @@ if (filterBar) {
   filter(filters.some((button) => button.dataset.filter === requested) ? requested : "all");
   filterBar.addEventListener("click", (event) => {
     const button = event.target.closest("[data-filter]");
-    if (button) filter(button.dataset.filter);
+    if (button) { album.value = ""; filter(button.dataset.filter); }
   });
 
   if (typeof lightbox.showModal === "function") {
@@ -143,24 +154,84 @@ if (form) {
     }
   }
 
+  const panels = [...form.querySelectorAll("[data-step]")];
+  let step = 0;
+  function showStep(index, focus = true) {
+    step = index;
+    panels.forEach((panel, i) => { panel.hidden = i !== step; });
+    const progress = form.querySelector("#progress");
+    progress.textContent = "Step " + (step + 1) + " / 4";
+    form.querySelector("#back").hidden = !step;
+    form.querySelector("#next").hidden = step === 3;
+    submit.hidden = step !== 3;
+    if (focus) progress.focus();
+    if (step !== 3) return;
+    const review = form.querySelector("#review");
+    review.replaceChildren();
+    function row(label, value) {
+      const line = document.createElement("p");
+      const key = document.createElement("strong");
+      key.textContent = label;
+      line.append(key, document.createTextNode(value));
+      review.append(line);
+    }
+    for (const field of form.querySelectorAll("[data-step] input, select, textarea")) {
+      if (field.type === "checkbox" || !field.value) continue;
+      row(field.labels[0].firstChild.textContent, field.files ? field.files.length + " selected" : field.selectedOptions?.[0].textContent || field.value);
+    }
+    const price = catalog.prices[packageField.value];
+    row("Photography", price ? "$" + price : "Custom quote");
+    row("Extras", form.elements.extras.value ? "Quote requested" : "None selected");
+    row("Studio rental", "Quoted separately if needed");
+    row("Travel & production", "Quoted separately if needed");
+    row("Discounts", "None applied");
+    row("Estimated total", price ? "$" + price + " before any additional charges" : "By quote");
+    row("Required retainer", "Amount to be confirmed");
+    row("Remaining balance", "Confirmed after quote and retainer");
+  }
+  if (panels.length) {
+    const collection = catalog.collections[params.get("collection")];
+    if (typeof collection === "string") form.elements.message.value = collection + " — ";
+    showStep(0, false);
+    form.noValidate = true;
+    form.querySelector("#next").onclick = () => {
+      for (const field of panels[step].querySelectorAll("input,select,textarea")) if (!field.reportValidity()) return;
+      showStep(step + 1);
+    };
+    form.querySelector("#back").onclick = () => showStep(step - 1);
+  }
   form.hidden = false;
   const fallback = "Your request could not be confirmed. Please try again or email hello@enhancevisualstudio.com.";
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
+    if (panels.length && step < 3) return form.querySelector("#next").click();
+    if (!form.reportValidity()) return;
     const data = Object.fromEntries(new FormData(form));
     data.kind = form.dataset.kind;
+    const files = [...(form.querySelector("#photos")?.files || [])];
+    const fingerprint = JSON.stringify([data,files.map(file => [file.name,file.size,file.lastModified])]);
+    if (form.lastSent === fingerprint) {
+      status.textContent = "Already submitted. Please email the studio for changes.";
+      return;
+    }
     submit.disabled = true;
+    form.querySelectorAll("button").forEach(b => b.disabled = true);
     delete status.dataset.state;
     status.textContent = "Sending your request…";
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
 
     try {
+      if (files.length > 2) throw Error("Choose up to two images.");
+      if (files.length) {
+        data.images = [];
+        for (const file of files) data.images.push(await makePreview(file));
+      }
       const response = await fetch("/api/inquiry", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        headers: { ...(files.length ? {"X-EVS-Previews":"1"} : {}), "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(data),
         credentials: "omit",
         signal: controller.signal,
@@ -169,7 +240,9 @@ if (form) {
       if (!response.ok || result.ok !== true || typeof result.message !== "string") {
         throw new Error(typeof result.error === "string" ? result.error : fallback);
       }
+      form.lastSent = fingerprint;
       form.reset();
+      if (panels.length) showStep(0);
       if (packageField) syncPackages();
       status.textContent = result.message;
     } catch (error) {
@@ -179,7 +252,37 @@ if (form) {
         : error.name === "SyntaxError" || error instanceof TypeError ? fallback : error.message;
     } finally {
       clearTimeout(timeout);
-      submit.disabled = false;
+      form.querySelectorAll("button").forEach(b => b.disabled = false);
     }
   });
+}
+
+const dropdown = document.querySelector(".dropdown");
+document.addEventListener("click", event => {
+  if (!dropdown.contains(event.target) || event.target.closest("a")) dropdown.open = false;
+});
+dropdown.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    event.stopPropagation();
+    dropdown.open = false;
+    dropdown.querySelector("summary").focus();
+  }
+});
+
+async function makePreview(file) {
+  if (file.size > 8000000 || !["image/jpeg","image/png","image/webp"].includes(file.type)) {
+    throw Error("Choose JPEG, PNG or WebP files under 8 MB.");
+  }
+  const image = await createImageBitmap(file).catch(() => { throw Error("Unable to read this image. Choose another file."); });
+  const scale = Math.min(1,480 / Math.max(image.width,image.height));
+  const canvas = document.createElement("canvas");
+  const width = canvas.width = Math.max(1,Math.round(image.width * scale));
+  const height = canvas.height = Math.max(1,Math.round(image.height * scale));
+  const ctx = canvas.getContext("2d",{alpha:false});
+  ctx.drawImage(image,0,0,width,height);
+  image.close();
+  const rgba = ctx.getImageData(0,0,width,height).data;
+  let rgb = "";
+  for (let i=0;i<rgba.length;i+=4) rgb += String.fromCharCode(rgba[i],rgba[i+1],rgba[i+2]);
+  return {width,height,pixels:btoa(rgb)};
 }

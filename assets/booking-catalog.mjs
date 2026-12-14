@@ -23,6 +23,12 @@ export const catalog = {
     "signature": "Signature · $350",
     "creative-campaign": "Creative Campaign · $550"
   },
+  "collections": [],
+  "prices": {
+    "essential": 200,
+    "signature": 350,
+    "creative-campaign": 550
+  },
   "packageServices": {
     "portraits": [
       "essential",

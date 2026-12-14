@@ -18,8 +18,6 @@ commits preserve the same website and booking implementation.
 - Fourteen photographs, all gallery filters, full-size viewing, keyboard
   navigation, close controls and original proportions were checked. Fifteen
   photography services and the approved $200/$350/$550 package choices remain.
-  The safe-area-aware Call Now button uses tel:+13233271806 and stays in its
-  own reserved viewport row so it cannot cover forms or page controls.
 - Descriptions, canonical/OG metadata, structured data, sitemap, robots,
   internal navigation, assets and indexability were checked on production.
   The nine content pages have no unintended noindex; the 404 is noindex.
