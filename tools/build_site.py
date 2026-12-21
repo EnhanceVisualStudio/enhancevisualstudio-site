@@ -115,6 +115,20 @@ def photo(number, sizes, *, eager=False, high=False):
     )
 
 
+FOOTER_ICONS = {
+    "Instagram": '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.8" cy="6.3" r="1.3"/>',
+    "TikTok": '<path d="M13 2h3.6a5.4 5.4 0 0 0 5.2 5.3V11a9.3 9.3 0 0 1-5.2-1.6v6A6.9 6.9 0 1 1 9.7 8.5l1 .1v3.8a3.2 3.2 0 1 0 2.3 3z"/>',
+    "YouTube": '<path fill-rule="evenodd" d="M12 4C2 4 1 4.4 1 12s1 8 11 8 11-.4 11-8-1-8-11-8Zm-2.3 4.4v7.2L16 12Z"/>',
+    "Facebook": '<path d="M22.6 12A10.6 10.6 0 1 0 10.3 22.5V15H7.6v-3h2.7V9.7c0-2.7 1.6-4.2 4-4.2 1.2 0 2.4.2 2.4.2v2.7h-1.4c-1.3 0-1.7.8-1.7 1.7V12h3l-.5 3h-2.5v7.5a10.6 10.6 0 0 0 9-10.5Z"/>',
+    "location": '<path fill-rule="evenodd" d="M12 1a8 8 0 0 0-8 8c0 5.2 8 14 8 14s8-8.8 8-14a8 8 0 0 0-8-8Zm0 5a3 3 0 1 1 0 6 3 3 0 1 1 0-6Z"/>',
+    "mail": '<g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1.5" y="4" width="21" height="16" rx="2"/><path d="m2 5 10 8 10-8"/></g>',
+}
+
+
+def footer_icon(name):
+    return f'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">{FOOTER_ICONS[name]}</svg>'
+
+
 def page(path, title, description, content, *, noindex=False):
     rental_assets = ('<link rel="stylesheet" href="assets/studio-rental.css">\n'
                      '  <script type="module" src="assets/studio-booking.mjs"></script>') if path == "studio-rental.html" else ""
@@ -129,7 +143,7 @@ def page(path, title, description, content, *, noindex=False):
     submenu = "".join(f'<a href="{link_prefix}services.html#{anchor}">{escape(group)}</a>' for group, anchor in SERVICE_ANCHORS.items())
     links = links.replace('>Photography Services</a>', f'>Photography Services</a><details class="dropdown"><summary aria-label="Browse categories">⌄</summary><div>{submenu}<a href="{link_prefix}seasonal.html">Seasonal collections</a></div></details>')
     booking_current = ' aria-current="page"' if path == "book.html" else ""
-    socials = "".join(f'<a href="{url}">{name}</a>' for name, url in SOCIALS)
+    socials = "".join(f'<a href="{url}" aria-label="{name}">{footer_icon(name)}</a>' for name, url in SOCIALS)
     schema = json.dumps({
         "@context": "https://schema.org",
         "@type": "Organization",
@@ -190,16 +204,15 @@ def page(path, title, description, content, *, noindex=False):
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <div class="footer-grid">
-        <div><p class="footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p><p>San Francisco Bay Area, California</p></div>
-        <div>
-          <a href="mailto:{EMAIL}">{EMAIL}</a>
-          <div class="footer-links">{socials}</div>
-        </div>
-        <div class="footer-links"><a href="{link_prefix}studio-rental.html">Rent the Studio</a><a href="{link_prefix}events.html">Client Galleries</a><a href="{link_prefix}faq.html">FAQs</a><a href="{link_prefix}privacy.html">Privacy Policy</a><a href="{link_prefix}policies.html">Terms of Booking</a></div>
+      <div class="footer-line footer-brand"><p class="footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p></div>
+      <div class="footer-line footer-contact">
+        <p>{footer_icon("location")}San Francisco Bay Area, California</p>
+        <a href="mailto:{EMAIL}">{footer_icon("mail")}{EMAIL}</a>
       </div>
+      <nav class="footer-social" aria-label="Social media">{socials}</nav>
+      <nav class="footer-links" aria-label="Footer"><a href="{link_prefix}studio-rental.html">Rent the Studio</a><a href="{link_prefix}events.html">Client Galleries</a><a href="{link_prefix}faq.html">FAQs</a><a href="{link_prefix}privacy.html">Privacy Policy</a><a href="{link_prefix}policies.html">Terms of Booking</a></nav>
+      <p class="copyright"><span>{COPYRIGHT.split(" - ")[0]}</span> - {COPYRIGHT.split(" - ")[1]}</p>
     </div>
-    <p class="copyright">{COPYRIGHT}</p>
   </footer>
   </div>
 </body>
