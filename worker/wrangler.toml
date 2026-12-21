@@ -16,7 +16,7 @@ enabled = true
 head_sampling_rate = 0.01
 
 [vars]
-STUDIO_BOOKING_ENABLED = "false"
+STUDIO_BOOKING_ENABLED = "true"
 ALLOWED_ORIGINS = "https://www.enhancevisualstudio.com,https://enhancevisualstudio.com"
 
 [[send_email]]
