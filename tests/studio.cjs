@@ -23,6 +23,26 @@ const fs = require("node:fs");
       for(const file of fs.readdirSync(".").filter(f=>f.endsWith(".html"))){
         await page.goto(origin+"/"+file,{waitUntil:"domcontentloaded"});
         if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) errors.push([width,file]);
+        if(file==="about.html"){
+          assert.equal(await page.textContent("#founder-name"),"Raheim Dunkley");
+          assert(!(await page.title()).includes("Meet Raheim"));
+          await page.locator(".founder img").evaluate(img=>img.decode());
+        }
+        if(file==="book.html") assert.equal(await page.locator('#service option[value="studio-rental"]').count(),0);
+        if(file==="contact.html"){
+          assert.equal(await page.textContent('#service option[value="studio"]'),"Studio Photography");
+          await page.selectOption("#service",{label:"Rent Photo Studio"});
+          await page.fill("#name","Local rental test");
+          await page.fill("#email","test@example.invalid");
+          const message="Can I rent the studio for a two-hour session?";
+          await page.fill("#message",message);
+          await page.click("button[type=submit]");
+          await page.waitForFunction(()=>document.querySelector(".form-status").textContent.includes("EVS-"));
+          const mail=sent.at(-1);
+          assert.equal(mail.to,"hello@enhancevisualstudio.com");
+          assert(mail.text.split("\n").includes("Service: Rent Photo Studio"));
+          assert(mail.text.includes(message));
+        }
         if(file==="index.html"){
           await page.locator(".hero-media img").evaluate(img=>img.decode());
           if(process.env.EVS_SCREENSHOTS) await page.screenshot({path:"/private/tmp/evs"+width+".jpg",animations:"disabled"});

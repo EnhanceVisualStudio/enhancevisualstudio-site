@@ -108,7 +108,8 @@ function validate(input) {
       data.message.length < 10) {
     return { error: "Enter a name, valid email address and a message of at least 10 characters." };
   }
-  if (data.service && !Object.hasOwn(catalog.services, data.service)) {
+  if (data.service && !Object.hasOwn(catalog.services, data.service) &&
+      !(data.kind === "contact" && Object.hasOwn(catalog.contactOnly, data.service))) {
     return { error: "Choose a service from the list." };
   }
 
@@ -207,7 +208,7 @@ export default {
     const subject = reference + " " + (data.kind === "collective" ? "Creative Collective application" : booking ? "New Enhance Visual Studio booking request" : "New Enhance Visual Studio inquiry");
     const lines = [
       subject, "", "Name: " + data.name, "Email: " + data.email,
-      "Service: " + (catalog.services[data.service] || "General inquiry"),
+      "Service: " + (catalog.services[data.service] || catalog.contactOnly[data.service] || "General inquiry"),
     ];
     if (booking) lines.push(
       "Package: " + catalog.packages[data.package],

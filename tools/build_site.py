@@ -18,6 +18,7 @@ SOCIALS = [
     ("YouTube", "https://youtube.com/@enhancevisualstudio"),
     ("Facebook", "https://facebook.com/enhancevisualstudio"),
 ]
+CONTACT_ONLY = {"studio-rental": "Rent Photo Studio"}
 SERVICES = {
     "Portraits & studio": [
         ("portraits", "Portrait Photography", "Individual portraits with guided posing and lighting that suits the mood."),
@@ -506,6 +507,8 @@ def request_form(booking, collective=False):
         ) + "</optgroup>"
         for group, entries in SERVICES.items()
     )
+    if not booking and not collective:
+        options = "".join(f'<option value="{slug}">{escape(name)}</option>' for slug, name in CONTACT_ONLY.items()) + options
     pack_options = "".join(f'<option value="{slug}">{name} · ${price}</option>'
                            for slug, (name, price, _, _) in PACKAGES.items())
     lengths = "".join(f'<option value="{minutes}"{" selected" if minutes == 60 else ""}>{minutes // 60} hr {minutes % 60:02d} min</option>' for minutes in range(30,721,30))
@@ -685,7 +688,7 @@ def build(smugmug_site_origin=SITE):
     page("events.html", "Event Photography & Galleries", "Find your Enhance Visual Studio event gallery or request a private photography gallery link.", events())
     page("services.html", "Photography Services", "Explore Bay Area portrait, wedding, event, headshot, branding, and commercial photography.", services())
     page("portfolio.html", "Photography Portfolio", "Browse studio portraits, editorial photography and engagement imagery by Enhance Visual Studio.", portfolio())
-    page("about.html", "Meet Raheim Dunkley", "Meet Raheim Dunkley, founder and photographer behind Enhance Visual Studio in Oakland, serving the San Francisco Bay Area.", f'''
+    page("about.html", "Raheim Dunkley", "Meet Raheim Dunkley, founder and photographer behind Enhance Visual Studio in Oakland, serving the San Francisco Bay Area.", f'''
     <section class="founder wrap" aria-labelledby="founder-name">
       <img src="images/display/raheim-dunkley-960.webp"
            srcset="images/display/raheim-dunkley-640.webp 640w, images/display/raheim-dunkley-960.webp 960w, images/display/raheim-dunkley-1254.webp 1254w"
@@ -694,7 +697,7 @@ def build(smugmug_site_origin=SITE):
            alt="Raheim Dunkley, founder and photographer of Enhance Visual Studio, holding a Canon EOS camera in a black embellished suit">
       <div class="founder-copy">
         <p class="eyebrow"><span class="gold-rule"></span>Meet the Photographer</p>
-        <h1 id="founder-name">Meet Raheim Dunkley</h1>
+        <h1 id="founder-name">Raheim Dunkley</h1>
         <p class="founder-role">Founder &amp; Photographer</p>
         <p>I’m Raheim Dunkley, founder and photographer behind Enhance Visual Studio. I started the brand in Kingston, Jamaica, bringing together my passion for photography and a keen eye for detail. Today, based in Oakland and serving the San Francisco Bay Area, I bring that same dedication to every portrait, event, and creative project.</p>
         <p>From lighting and composition to the final edit, I approach every shoot with care and intention. My goal is to help you feel comfortable and confident in front of the camera while creating photographs that capture your personality and tell your story. Every session is an opportunity to create something personal—images you’re proud to share and revisit.</p>
@@ -713,6 +716,7 @@ def build(smugmug_site_origin=SITE):
          cta("Planning a photography session?", "Compare packages and select a session that fits your project.", "packages.html", "View packages"))
 
     catalog = {
+        "contactOnly": CONTACT_ONLY,
         "services": {slug: name for entries in SERVICES.values() for slug, name, _ in entries},
         "packages": {"custom": "Custom quote", **{slug: f"{name} · ${price}" for slug, (name, price, _, _) in PACKAGES.items()}},
         "collections": [row[0] for row in COLLECTIONS],

@@ -109,6 +109,7 @@ export async function run({ repoRoot = DEFAULT_REPO_ROOT, requireStructuredLogs 
 
   try {
     const cases = [
+      ["rental cannot book photography", {...payload,service:"studio-rental",package:"custom"}, {}, 400],
       ["missing consent", {...payload,agreement:""}, {}, 400],
       ["bad preview", {...payload,images:[{width:481,height:1,pixels:""}]}, {}, 400],
       ["bad time", {...payload,time:"25:15"}, {}, 400],
