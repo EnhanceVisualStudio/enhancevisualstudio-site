@@ -351,3 +351,32 @@ summary {cursor:pointer;color:var(--gold-light)}
  .hero-media {animation:reveal 1.1s ease-out}
  @keyframes reveal {from{opacity:.5;transform:scale(1.025)}}
 }
+
+/* About the photographer */
+.founder.wrap {
+  max-width: 74rem;
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 51fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(2rem, 4vw, 4rem);
+}
+.founder img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center;
+}
+.founder-copy { min-width: 0; color: #d2d2d4; line-height: 1.72; }
+.founder h1 { color: var(--white); font-size: clamp(2.45rem, 4.05vw, 3.8rem); margin-block: .8rem .3rem; }
+.founder-role { color: var(--gold-light); font: italic 1.4rem/1.3 var(--heading); padding-bottom: .6rem; }
+.founder-copy p + p { margin-top: 1.15rem; }
+.founder-signature { font: italic 1.65rem/1.3 var(--heading); color: var(--gold); }
+.founder .button { margin-top: 1.4rem; max-width: 100%; text-align: center; }
+@media (max-width: 800px) {
+  .founder.wrap { grid-template-columns: minmax(0, 1fr); max-width: 36rem; gap: 1.75rem; padding-block: 1.25rem 3rem; }
+  .founder img { max-width: 28rem; margin-inline: auto; }
+  .founder h1 { font-size: clamp(2rem, 8.9vw, 3rem); }
+  .founder .button { padding-inline: .85rem; gap: .5rem; }
+}

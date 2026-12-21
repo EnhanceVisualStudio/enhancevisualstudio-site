@@ -269,7 +269,7 @@ def home():
     <section class="section"><div class="wrap">
       <p class="eyebrow">Why Enhance Visual Studio</p><h2>Behind the <em>camera.</em></h2>
       <p class="lead">Our Bay Area photographer starts with how you want to feel in the frame. From the first pose to the final edit, we shape the light and guide your movement in the studio or on location.</p>
-      <a class="text-link" href="about.html">About the studio ↗</a>
+      <a class="text-link" href="about.html">Meet Raheim Dunkley ↗</a>
       <div class="sequence">
         <article><p class="eyebrow">01 / Choose Your Enhancement</p><p>Compare looks, shooting time and finished photographs.</p></article>
         <article><p class="eyebrow">02 / Plan Your Session</p><p>Share your dates, wardrobe ideas and setting.</p></article>
@@ -659,14 +659,23 @@ def build(smugmug_site_origin=SITE):
     page("events.html", "Event Photography & Galleries", "Find your Enhance Visual Studio event gallery or request a private photography gallery link.", events())
     page("services.html", "Photography Services", "Explore Bay Area portrait, wedding, event, headshot, branding, and commercial photography.", services())
     page("portfolio.html", "Photography Portfolio", "Browse studio portraits, editorial photography and engagement imagery by Enhance Visual Studio.", portfolio())
-    page("about.html", "About the Studio", "Meet Enhance Visual Studio, a Bay Area photography studio for portraits, celebrations, and commercial work.",
-         intro(SLOGAN, "About the studio.", "Enhance Visual Studio is based in the San Francisco Bay Area.") + f'''
-         <section class="section"><div class="wrap about-grid">
-           <div>{photo(2, "(max-width: 760px) 100vw, 44vw")}</div>
-           <div><h2>Photography with direction.</h2><p>We photograph portraits, milestones, and commercial work in the studio and on location. Sessions start with a conversation about the people, the setting, and how you’ll use your images.</p>
-           <p>We guide posing and lighting and leave room for the candid moments that make a session yours.</p>
-           <a class="text-link" href="services.html">Explore photography services <span aria-hidden="true">↗</span></a></div>
-         </div></section>{cta("Plan a photography session.", "Tell us what you’d like photographed.")}''')
+    page("about.html", "Meet Raheim Dunkley", "Meet Raheim Dunkley, founder and photographer behind Enhance Visual Studio in Oakland, serving the San Francisco Bay Area.", f'''
+    <section class="founder wrap" aria-labelledby="founder-name">
+      <img src="images/display/raheim-dunkley-960.webp"
+           srcset="images/display/raheim-dunkley-640.webp 640w, images/display/raheim-dunkley-960.webp 960w, images/display/raheim-dunkley-1254.webp 1254w"
+           sizes="(max-width: 800px) min(112vw, 560px), min(55vw, 650px)"
+           width="1254" height="1254" fetchpriority="high"
+           alt="Raheim Dunkley, founder and photographer of Enhance Visual Studio, holding a Canon EOS camera in a black embellished suit">
+      <div class="founder-copy">
+        <p class="eyebrow"><span class="gold-rule"></span>Meet the Photographer</p>
+        <h1 id="founder-name">Meet Raheim Dunkley</h1>
+        <p class="founder-role">Founder &amp; Photographer</p>
+        <p>I’m Raheim Dunkley, founder and photographer behind Enhance Visual Studio. I started the brand in Kingston, Jamaica, bringing together my passion for photography and a keen eye for detail. Today, based in Oakland and serving the San Francisco Bay Area, I bring that same dedication to every portrait, event, and creative project.</p>
+        <p>From lighting and composition to the final edit, I approach every shoot with care and intention. My goal is to help you feel comfortable and confident in front of the camera while creating photographs that capture your personality and tell your story. Every session is an opportunity to create something personal—images you’re proud to share and revisit.</p>
+        <p class="founder-signature">{SLOGAN}</p>
+        <a class="button" href="book.html">Book a Photography Session <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>''')
     page("packages.html", "Photography Packages & Pricing", "Compare Essential, Signature and Creative Campaign photography packages from Enhance Visual Studio.", packages())
     page("book.html", "Book a Photography Session", "Request a Bay Area photography session or a custom quote from Enhance Visual Studio.", inquiry(True))
     page("studio-rental.html", "Bay Area Photo Studio Rental", "Rent Enhance Visual Studio in the Bay Area for $50 per hour with a two-hour minimum. Choose studio time and pay in full through MAJORITY.", studio_rental())
