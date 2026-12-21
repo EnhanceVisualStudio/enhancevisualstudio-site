@@ -20,7 +20,7 @@ async function accessToken(secret) {
     {name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
   const signature = await crypto.subtle.sign(key.algorithm.name,key,utf8(body));
   const assertion = body+"."+encode(new Uint8Array(signature));
-  const response = await fetch(tokenURL,{method:"POST",redirect:"error",signal:AbortSignal.timeout(4500),
+  const response = await fetch(tokenURL,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(4500),
     body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
   if (!response.ok) throw Error();
   const result = await response.json();
@@ -38,7 +38,7 @@ export async function calendarStarts(day,duration,starts,env) {
   const from = instant(studio.openMinute-studio.bufferMinutes);
   const to = instant(studio.closeMinute+studio.bufferMinutes);
   const response = await fetch("https://www.googleapis.com/calendar/v3/freeBusy",{
-    method:"POST", redirect:"error", signal:AbortSignal.timeout(5500),
+    method:"POST", redirect:"manual", signal:AbortSignal.timeout(5500),
     headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
     body:JSON.stringify({timeMin:new Date(from).toISOString(),timeMax:new Date(to).toISOString(),
       timeZone:studio.timeZone,items:[{id:calendar}]})
