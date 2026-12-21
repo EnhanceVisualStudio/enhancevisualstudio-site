@@ -176,7 +176,7 @@ if (form) {
       review.append(line);
     }
     for (const field of form.querySelectorAll("[data-step] input, select, textarea")) {
-      if (field.type === "checkbox" || !field.value) continue;
+      if (field.disabled || field.type === "checkbox" || !field.value || (field.name==="sessionMinutes" && !form.elements.preferredDate.value && !form.elements.alternateDate.value)) continue;
       row(field.labels[0].firstChild.textContent, field.files ? field.files.length + " selected" : field.selectedOptions?.[0].textContent || field.value);
     }
     const price = catalog.prices[packageField.value];
@@ -192,6 +192,16 @@ if (form) {
   if (panels.length) {
     const collection = catalog.collections[params.get("collection")];
     if (typeof collection === "string") form.elements.message.value = collection + " — ";
+    if (form.querySelector(".photo-calendar")) {
+      const dates = form.querySelectorAll(".session-date input");
+      dates.forEach(field=>field.disabled=true);
+      import("./assets/photo-times.mjs").then(({enableTimes})=>{
+        dates.forEach(field=>field.disabled=false);
+        enableTimes(form);
+      }).catch(()=>{
+        form.querySelector("#length-note").textContent="Availability unavailable. Refresh the page or submit a flexible inquiry.";
+      });
+    }
     showStep(0, false);
     form.noValidate = true;
     form.querySelector("#next").onclick = () => {
@@ -217,7 +227,7 @@ if (form) {
       return;
     }
     submit.disabled = true;
-    form.querySelectorAll("button").forEach(b => b.disabled = true);
+    form.querySelectorAll("button:not(.session-slots button)").forEach(b => b.disabled = true);
     delete status.dataset.state;
     status.textContent = "Sending your request…";
     const controller = new AbortController();
@@ -238,6 +248,10 @@ if (form) {
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true || typeof result.message !== "string") {
+        if (panels.length && (response.status === 409 || (result.error || "").includes("check availability"))) {
+          showStep(1);
+          form.dispatchEvent(new Event("refresh-times"));
+        }
         throw new Error(typeof result.error === "string" ? result.error : fallback);
       }
       form.lastSent = fingerprint;
@@ -252,7 +266,7 @@ if (form) {
         : error.name === "SyntaxError" || error instanceof TypeError ? fallback : error.message;
     } finally {
       clearTimeout(timeout);
-      form.querySelectorAll("button").forEach(b => b.disabled = false);
+      form.querySelectorAll("button:not(.session-slots button)").forEach(b => b.disabled = false);
     }
   });
 }

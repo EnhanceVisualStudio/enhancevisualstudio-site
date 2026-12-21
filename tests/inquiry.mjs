@@ -50,7 +50,7 @@ export async function run({ repoRoot = DEFAULT_REPO_ROOT, requireStructuredLogs 
   const payload = {
     agreement: "on", kind: "booking", name: "Private Test Person", email: "private-test@example.com",
     service: "studio", package: "essential", location: "Private Test Location",
-    preferredDate: "2096-02-29", alternateDate: "",
+    preferredDate: "", alternateDate: "",
     message: "Private test project details should never appear in logs.", website: "",
   };
   function environment(overrides = {}) {
@@ -119,7 +119,7 @@ export async function run({ repoRoot = DEFAULT_REPO_ROOT, requireStructuredLogs 
       ["incompatible event price", { ...payload, service: "events" }, {}, 400],
       ["prototype service", { ...payload, service: "__proto__" }, {}, 400],
       ["bad date", { ...payload, preferredDate: "2097-02-29" }, {}, 400],
-      ["duplicate date", { ...payload, alternateDate: payload.preferredDate }, {}, 400],
+      ["duplicate date", { ...payload, preferredDate:"2096-02-29", alternateDate:"2096-02-29" }, {}, 400],
       ["past date", { ...payload, preferredDate: "2000-01-01" }, {}, 400],
       ["honeypot", { ...payload, website: "bot.example" }, {}, 400],
       ["email header injection", { ...payload, email: "x@example.com\nBcc: x@example.org" }, {}, 400],

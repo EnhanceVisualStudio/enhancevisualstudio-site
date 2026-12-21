@@ -1,3 +1,4 @@
+import { photographyTimes, checkPhotoRequest } from "./photography.mjs";
 import { preview } from "./preview.mjs";
 import { catalog } from "../assets/booking-catalog.mjs";
 import { handleStudio } from "./studio-rental.mjs";
@@ -85,7 +86,7 @@ function validate(input) {
 
   const fields = {
     kind: 16, name: 120, email: 254, service: 64, package: 48, message: 3000,
-    phone: 30, instagram: 60, contactMethod: 24, time: 5, setting: 20, people: 4, looks: 3,
+    phone: 30, instagram: 60, contactMethod: 24, time: 5, alternateTime: 5, sessionMinutes: 3, setting: 20, people: 4, looks: 3,
     extras: 300, agreement: 3, profession: 90, city: 100, portfolio: 250, experience: 240,
     notes: 200, inspiration: 350,
     location: 200, preferredDate: 10, alternateDate: 10, website: 200,
@@ -146,6 +147,7 @@ function validate(input) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/studio/photography") return photographyTimes(request,env);
     if (url.pathname.startsWith("/api/studio/")) return handleStudio(request, env);
     if (url.pathname !== "/api/inquiry") return failure(404, "Endpoint not found.");
     if (request.method !== "POST") return failure(405, "Use POST for inquiries.", { Allow: "POST" });
@@ -198,6 +200,8 @@ export default {
         return failure(400,"Check your reference images and try again.");
       }
     }
+    const conflict = await checkPhotoRequest(data,env);
+    if (conflict) return failure(...conflict);
     const reference = "EVS-" + crypto.randomUUID().slice(0, 13).toUpperCase();
     const booking = data.kind === "booking";
     const subject = reference + " " + (data.kind === "collective" ? "Creative Collective application" : booking ? "New Enhance Visual Studio booking request" : "New Enhance Visual Studio inquiry");
@@ -208,10 +212,11 @@ export default {
     if (booking) lines.push(
       "Package: " + catalog.packages[data.package],
       "Location: " + data.location,
-      "Preferred date: " + (data.preferredDate || "Not provided"),
-      "Alternate date: " + (data.alternateDate || "Not provided"),
+      "Preferred (Pacific): " + (data.preferredDate || "Flexible") + " " + data.time,
+      "Alternate (Pacific): " + (data.alternateDate || "Not provided") + " " + data.alternateTime,
+      "Availability checked for: " + (data.preferredDate || data.alternateDate ? data.sessionMinutes + " minutes" : "Flexible inquiry"),
     );
-    const details = booking ? ["phone","instagram","contactMethod","time","setting","people","looks","extras","agreement"] :
+    const details = booking ? ["phone","instagram","contactMethod","setting","people","looks","extras","agreement"] :
       data.kind === "collective" ? ["profession","city","portfolio","experience","notes"] : [];
     for (const key of [...details,"inspiration"]) {
       if (data[key]) lines.push((key === "time" ? "Pacific time" : key) + ": " + data[key]);

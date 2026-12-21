@@ -86,6 +86,22 @@ try {
   assert.equal(sent[0].to, "hello@enhancevisualstudio.com");
   assert.equal(sent[0].replyTo, first.email);
   assert(sent[0].text.includes("PENDING"));
+  const {photographyTimes,checkPhotoRequest} = await import("../worker/photography.mjs");
+  async function photo(date,pack,minutes=60,status=200){
+    const response=await photographyTimes(new Request(ORIGIN+"/api/studio/photography?"+new URLSearchParams({date,package:pack,minutes})),env);
+    assert.equal(response.status,status);
+    return response.json();
+  }
+  const short=await photo(day,"essential");
+  assert.equal(short.duration,45);
+  assert(short.starts.includes(510) && short.starts.includes(750));
+  assert(!short.starts.includes(540) && !short.starts.includes(720) && short.choices.includes(720));
+  assert((await photo(day,"signature")).starts.includes(480));
+  assert(!(await photo(day,"creative-campaign")).starts.includes(480));
+  await photo(day,"custom",31,400);
+  const inquiry={kind:"booking",preferredDate:day,time:"12:30",package:"essential"};
+  assert.equal(await checkPhotoRequest(inquiry,env),undefined);
+  assert.equal((await checkPhotoRequest({...inquiry,time:"12:00"},env))[0],409);
   const after = await check(availability(), 200);
   for (const start of [480, 510, 540, 570, 600, 630, 660, 690, 720]) assert(!after.starts.includes(start), "Overlap/cleanup must be unavailable: " + start);
   assert(after.starts.includes(750), "30 minutes after noon can start another rental");
@@ -140,6 +156,8 @@ try {
   busy=[{start:new Date(toUTC(freshDay,630)*1000).toISOString(),end:new Date(toUTC(freshDay,720)*1000).toISOString()}];
   const free=(await check(availability(freshDay),200)).starts;
   assert(free.includes(480) && !free.includes(510) && !free.includes(720) && free.includes(750));
+  assert(!(await photo(freshDay,"custom",120)).starts.includes(510));
+  assert.equal((await checkPhotoRequest({...inquiry,alternateDate:freshDay,alternateTime:"11:00"},env))[0],409);
   busy[0].start=new Date(toUTC(freshDay,629)*1000).toISOString();
   await check(post(payload({date:freshDay,start:480})),409);
   busy=[{start:new Date(toUTC(freshDay,0)*1000).toISOString(),end:new Date(toUTC(freshDay,1440)*1000).toISOString()}];
@@ -147,6 +165,8 @@ try {
   busy=[{start:"invalid",end:"invalid"}];
   await check(availability(),503);
   busy=null;
+  await photo(day,"essential",45,503);
+  assert.equal((await checkPhotoRequest(inquiry,env))[0],503);
   await check(availability(),503);
   busy=[];
   // Staff blackout slots participate in the same uniqueness constraint.

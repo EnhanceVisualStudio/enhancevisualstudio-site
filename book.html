@@ -72,11 +72,30 @@
       <label for="package">Package or quote</label>
       <select name="package" id="package" aria-describedby="package-note" required><option value="custom">Custom quote</option><option value="essential">Essential · $200</option><option value="signature">Signature · $350</option><option value="creative-campaign">Creative Campaign · $550</option></select>
       <p class="field-note" id="package-note">Photography package availability depends on the service. <a href="packages.html">Compare packages</a>.</p>
-      <div class="form-grid">
-        <div><label for="preferredDate">Preferred date <small>(optional)</small></label><input type="date" id="preferredDate" name="preferredDate"></div>
-        <div><label for="alternateDate">Alternate date <small>(optional)</small></label><input type="date" id="alternateDate" name="alternateDate"></div>
+      <div class="photo-calendar">
+        <h3>Session availability</h3>
+        <p>8 a.m.–8 p.m. Pacific · Daily</p>
+        <p class="field-note">Busy times include the 30-minute buffer. Choose a date to see available starts, or leave dates blank for a flexible inquiry. Your request does not hold a time.</p>
+        <label>Estimated session length<select name="sessionMinutes"><option value="30">0 hr 30 min</option><option value="60" selected>1 hr 00 min</option><option value="90">1 hr 30 min</option><option value="120">2 hr 00 min</option><option value="150">2 hr 30 min</option><option value="180">3 hr 00 min</option><option value="210">3 hr 30 min</option><option value="240">4 hr 00 min</option><option value="270">4 hr 30 min</option><option value="300">5 hr 00 min</option><option value="330">5 hr 30 min</option><option value="360">6 hr 00 min</option><option value="390">6 hr 30 min</option><option value="420">7 hr 00 min</option><option value="450">7 hr 30 min</option><option value="480">8 hr 00 min</option><option value="510">8 hr 30 min</option><option value="540">9 hr 00 min</option><option value="570">9 hr 30 min</option><option value="600">10 hr 00 min</option><option value="630">10 hr 30 min</option><option value="660">11 hr 00 min</option><option value="690">11 hr 30 min</option><option value="720">12 hr 00 min</option></select></label>
+        <p class="field-note" id="length-note"></p>
+
+      <div class="session-date">
+        <label for="preferredDate">Preferred date <small>(optional)</small></label>
+        <input type="date" name="preferredDate" id="preferredDate" aria-describedby="preferred-availability">
+        <div hidden><label for="time">Preferred time</label><select id="time" name="time"></select></div>
+        <p id="preferred-availability" class="field-note" role="status"></p>
+        <div class="session-slots" role="group" aria-label="Preferred start times, Pacific"></div>
+        <button type="button" class="retry-times" hidden>Refresh times</button>
       </div>
-      <label>Preferred time (Pacific)<input type="time" name="time"></label>
+      <div class="session-date">
+        <label for="alternateDate">Alternate date <small>(optional)</small></label>
+        <input type="date" name="alternateDate" id="alternateDate" aria-describedby="alternate-availability">
+        <div hidden><label for="alternateTime">Alternate time</label><select id="alternateTime" name="alternateTime"></select></div>
+        <p id="alternate-availability" class="field-note" role="status"></p>
+        <div class="session-slots" role="group" aria-label="Alternate start times, Pacific"></div>
+        <button type="button" class="retry-times" hidden>Refresh times</button>
+      </div>
+      </div>
       <label>Setting<select name="setting"><option>Undecided</option><option>Studio</option><option>On location</option></select></label>
       <div class="form-grid"><label>Participants<input type="number" min="1" max="9999" name="people"></label><label>Outfits<input type="number" min="0" max="999" name="looks"></label></div>
       <label for="location">Project location</label>

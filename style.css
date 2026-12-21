@@ -398,3 +398,15 @@ summary {cursor:pointer;color:var(--gold-light)}
   .founder h1 { font-size: clamp(2rem, 8.9vw, 3rem); }
   .founder .button { padding-inline: .85rem; gap: .5rem; }
 }
+
+.photo-calendar { border-block: 1px solid var(--line); margin-top: 1.5rem; padding-block: 1.3rem; }
+.photo-calendar h3 { margin-bottom: .35rem; color: var(--gold-light); }
+.session-slots { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(8rem,100%),1fr)); gap: .5rem; }
+.session-slots:not(:empty) { margin-block: .85rem; }
+.session-slots button { font-size: .9rem; padding: .6rem .25rem; background: #100f0b; border: 1px solid var(--gold); color: var(--white); }
+.session-slots small { display: block; color: var(--gold-light); }
+.session-slots button:disabled { background: #171717; color: #aaa; border-color: #454545; cursor: default; }
+.session-slots button:disabled small { color: inherit; }
+.session-slots button[aria-pressed=true] { background: var(--gold-fill); color: #0b0905; font-weight: 800; }
+.session-slots button[aria-pressed=true] small { color: inherit; }
+.retry-times { padding: .45rem 0; color: var(--gold-light); background: transparent; border: 0; text-decoration: underline; }

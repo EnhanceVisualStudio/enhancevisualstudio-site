@@ -508,15 +508,28 @@ def request_form(booking, collective=False):
     )
     pack_options = "".join(f'<option value="{slug}">{name} · ${price}</option>'
                            for slug, (name, price, _, _) in PACKAGES.items())
+    lengths = "".join(f'<option value="{minutes}"{" selected" if minutes == 60 else ""}>{minutes // 60} hr {minutes % 60:02d} min</option>' for minutes in range(30,721,30))
+    date_fields = "".join(f"""
+      <div class="session-date">
+        <label for="{key}Date">{label} date <small>(optional)</small></label>
+        <input type="date" name="{key}Date" id="{key}Date" aria-describedby="{key}-availability">
+        <div hidden><label for="{time}">{label} time</label><select id="{time}" name="{time}"></select></div>
+        <p id="{key}-availability" class="field-note" role="status"></p>
+        <div class="session-slots" role="group" aria-label="{label} start times, Pacific"></div>
+        <button type="button" class="retry-times" hidden>Refresh times</button>
+      </div>""" for key,label,time in [("preferred","Preferred","time"),("alternate","Alternate","alternateTime")])
     booking_fields = f'''
       <label for="package">Package or quote</label>
       <select name="package" id="package" aria-describedby="package-note" required><option value="custom">Custom quote</option>{pack_options}</select>
       <p class="field-note" id="package-note">Photography package availability depends on the service. <a href="packages.html">Compare packages</a>.</p>
-      <div class="form-grid">
-        <div><label for="preferredDate">Preferred date <small>(optional)</small></label><input type="date" id="preferredDate" name="preferredDate"></div>
-        <div><label for="alternateDate">Alternate date <small>(optional)</small></label><input type="date" id="alternateDate" name="alternateDate"></div>
+      <div class="photo-calendar">
+        <h3>Session availability</h3>
+        <p>8 a.m.–8 p.m. Pacific · Daily</p>
+        <p class="field-note">Busy times include the 30-minute buffer. Choose a date to see available starts, or leave dates blank for a flexible inquiry. Your request does not hold a time.</p>
+        <label>Estimated session length<select name="sessionMinutes">{lengths}</select></label>
+        <p class="field-note" id="length-note"></p>
+        {date_fields}
       </div>
-      <label>Preferred time (Pacific)<input type="time" name="time"></label>
       <label>Setting<select name="setting"><option>Undecided</option><option>Studio</option><option>On location</option></select></label>
       <div class="form-grid"><label>Participants<input type="number" min="1" max="9999" name="people"></label><label>Outfits<input type="number" min="0" max="999" name="looks"></label></div>
       <label for="location">Project location</label>
