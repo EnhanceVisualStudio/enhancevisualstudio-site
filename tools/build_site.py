@@ -155,8 +155,8 @@ def page(path, title, description, content, *, noindex=False):
         "logo": SITE + "/assets/enhance-visual-studio-logo.webp",
         "image": SITE + "/images/display/9-960.jpg",
         "slogan": SLOGAN,
-        "description": "Bay Area photography studio for portraits, celebrations, and commercial work.",
-        "areaServed": {"@type": "Place", "name": "San Francisco Bay Area, California"},
+        "description": "Photography studio in Oakland, California for portraits, celebrations, and commercial work.",
+        "areaServed": {"@type": "Place", "name": "Oakland, California"},
         "sameAs": [url for _, url in SOCIALS],
     })
     document = f'''<!doctype html>
@@ -207,7 +207,7 @@ def page(path, title, description, content, *, noindex=False):
     <div class="wrap">
       <div class="footer-line footer-brand"><p class="footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p></div>
       <div class="footer-line footer-contact">
-        <p>{footer_icon("location")}San Francisco Bay Area, California</p>
+        <p>{footer_icon("location")}Oakland, California</p>
         <a href="mailto:{EMAIL}">{footer_icon("mail")}{EMAIL}</a>
       </div>
       <nav class="footer-social" aria-label="Social media">{socials}</nav>
@@ -260,9 +260,9 @@ def home():
       <div class="hero-media">{photo(9, '(max-width: 700px) 100vw, 65vw', eager=True, high=True)}</div>
       <div class="hero-shade"></div>
       <div class="wrap hero-inner">
-        <p class="eyebrow"><span class="gold-rule"></span>San Francisco Bay Area</p>
+        <p class="eyebrow"><span class="gold-rule"></span>Oakland, California</p>
         <h1 id="home-title">{white_text} <span>{gold_text}</span></h1>
-        <p class="hero-description">Portraits in striking light. Editorial photography in the Bay Area.</p>
+        <p class="hero-description">Portraits in striking light. Editorial photography in Oakland, California.</p>
         <div class="actions">
           <a class="button" href="book.html">Book a session <span aria-hidden="true">↗</span></a>
           <a class="button button-ghost" href="portfolio.html">Explore Portfolio</a>
@@ -282,7 +282,7 @@ def home():
     </div></section>
     <section class="section"><div class="wrap">
       <p class="eyebrow">Why Enhance Visual Studio</p><h2>Behind the <em>camera.</em></h2>
-      <p class="lead">Our Bay Area photographer starts with how you want to feel in the frame. From the first pose to the final edit, we shape the light and guide your movement in the studio or on location.</p>
+      <p class="lead">Our Oakland photographer starts with how you want to feel in the frame. From the first pose to the final edit, we shape the light and guide your movement in the studio or on location.</p>
       <a class="text-link" href="about.html">Meet Raheim Dunkley ↗</a>
       <div class="sequence">
         <article><p class="eyebrow">01 / Choose Your Enhancement</p><p>Compare looks, shooting time and finished photographs.</p></article>
@@ -293,7 +293,7 @@ def home():
       <div class="spread"><a href="portfolio.html?category=editorial">{photo(8,"60vw")}</a><a href="portfolio.html?category=portraits">{photo(6,"30vw")}</a></div>
     </div></section>
     <section class="section"><div class="wrap cta-panel rental-callout">
-      <div><p class="eyebrow">For photographers &amp; creators · Bay Area</p><h2>Your vision.<br><em>Your studio time.</em></h2><p>Rent Enhance Visual Studio for your next shoot. $50 per hour · 2-hour minimum.</p></div>
+      <div><p class="eyebrow">For photographers &amp; creators · Oakland, California</p><h2>Your vision.<br><em>Your studio time.</em></h2><p>Rent Enhance Visual Studio for your next shoot. $50 per hour · 2-hour minimum.</p></div>
       <a class="button" href="studio-rental.html">Book studio time <span aria-hidden="true">↗</span></a>
     </div></section>
     {seasonal()}
@@ -339,7 +339,7 @@ def events():
     return f"""
     <section class="section"><div class="wrap event-split event-intro">
       <div class="event-copy">
-        <p class="eyebrow">Event photography / Bay Area</p>
+        <p class="eyebrow">Event photography / Oakland, California</p>
         <h1>Your moments.<br><em>Your photographs.</em></h1>
         {gallery_actions}
         <p class="event-contact"><a href="mailto:{EMAIL}">{EMAIL}</a></p>
@@ -399,7 +399,7 @@ def services():
           <div class="section-heading"><h2>{escape(name)}</h2></div>
           <div class="card-grid">{"".join(cards)}</div>
         </div></section>""")
-    return (intro("San Francisco Bay Area", "Photography services.", "Choose a session or request a quote for specialty coverage.")
+    return (intro("Oakland, California", "Photography services.", "Choose a session or request a quote for specialty coverage.")
             + f'<nav class="wrap filter-bar" id="photography" aria-label="Photography categories">{group_links}</nav>'
             + "".join(sections))
 
@@ -565,14 +565,14 @@ def request_form(booking, collective=False):
 def studio_rental():
     return f'''
     <section class="rental-hero"><div class="wrap rental-hero-grid">
-      <div><p class="eyebrow"><span class="gold-rule"></span>Bay Area · For photographers &amp; creators</p>
+      <div><p class="eyebrow"><span class="gold-rule"></span>Oakland, California · For photographers &amp; creators</p>
         <h1>Your vision.<br><em>Your studio time.</em></h1>
         <p class="lede">A space to shape the light, build your concept, and make something that feels like you.</p>
         <div class="actions"><a class="button" href="#reserve">Find your time <span aria-hidden="true">↘</span></a><a class="text-link" href="book.html">Need a photographer?</a></div>
       </div>
       <aside class="rental-rate"><p class="eyebrow">Enhance Visual Studio</p><p class="rental-price">$50<span> / hour</span></p>
         <p>2-hour minimum · from $100</p><div class="rental-rate-rule"></div>
-        <dl><div><dt>Location</dt><dd>Bay Area, California</dd></div><div><dt>Studio hours</dt><dd>8 a.m.–8 p.m. daily</dd></div><div><dt>Between rentals</dt><dd>30-minute cleanup buffer</dd></div></dl>
+        <dl><div><dt>Location</dt><dd>Oakland, California</dd></div><div><dt>Studio hours</dt><dd>8 a.m.–8 p.m. daily</dd></div><div><dt>Between rentals</dt><dd>30-minute cleanup buffer</dd></div></dl>
         <p class="field-note">Studio space rental. Photography services are booked separately.</p>
       </aside>
     </div></section>
@@ -626,7 +626,7 @@ def studio_rental():
       <details class="answer"><summary>Is this a photography session?</summary><p>This booking is for studio space. Bring your photographer or book a photography session separately through <a href="book.html">Book a session</a>.</p></details>
       <details class="answer"><summary>Can I request lighting and backdrops?</summary><p>Include your equipment needs in the reservation notes. We’ll confirm availability and any equipment charges before you use the equipment.</p></details>
       <details class="answer"><summary>When is my booking confirmed?</summary><p>Your selected time is held when your reservation is accepted. Full payment is required upfront through MAJORITY. Opening the payment link or returning here does not confirm receipt. Your booking is confirmed when the studio emails you after verifying payment.</p></details>
-      <details class="answer"><summary>Where do I go?</summary><p>The studio is in the Bay Area. Arrival and access instructions are shared directly with confirmed renters.</p></details>
+      <details class="answer"><summary>Where do I go?</summary><p>The studio is in Oakland, California. Arrival and access instructions are shared directly with confirmed renters.</p></details>
     </section>'''
 
 
@@ -636,7 +636,7 @@ def inquiry(booking):
                    if booking else "Ask about photography sessions, coverage, or availability.")
     extra = f'''<p>Dates remain tentative until the studio confirms availability and receives the required retainer.</p>
       <p><a class="text-link" href="policies.html">Booking policies <span aria-hidden="true">↗</span></a></p>''' if booking else '''
-      <p>Based in the San Francisco Bay Area, California.</p>
+      <p>Based in Oakland, California.</p>
       <p><a class="text-link" href="book.html">Start a booking request <span aria-hidden="true">↗</span></a></p>'''
     return intro("Project requests" if booking else "Get in touch", title, description) + f'''
     <section class="section"><div class="wrap inquiry-grid">
@@ -662,14 +662,14 @@ def build_smugmug_customization(site_origin=SITE):
     nav.append(f'<a class="evs-button" href="{site_origin}/book">Book a Session</a>')
     navigation = '<nav class="evs-gallery-nav" aria-label="Primary">' + "".join(nav) + "</nav>\n"
     footer = f"""<footer class="evs-gallery-footer">
-  <div><p class="evs-footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p><p>San Francisco Bay Area, California</p></div>
+  <div><p class="evs-footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p><p>Oakland, California</p></div>
   <div><a href="mailto:{EMAIL}">{EMAIL}</a></div>
   <nav aria-label="Social media">{"".join(f'<a href="{url}">{name}</a>' for name, url in SOCIALS)}</nav>
   <p><a href="{site_origin}/">Main website</a> · <a href="{site_origin}/book">Book a Photographer</a> · <a href="{site_origin}/policies">Booking policies</a></p>
   <p class="evs-copyright">{COPYRIGHT}</p>
 </footer>\n"""
     intro = f"""<section class="evs-gallery-intro">
-  <p class="evs-eyebrow">Enhance Visual Studio · Bay Area photography</p>
+  <p class="evs-eyebrow">Enhance Visual Studio · Oakland, California</p>
   <h1>Event <span>galleries.</span></h1>
   <p>{SLOGAN}</p>
 </section>\n"""
@@ -683,12 +683,12 @@ def build(smugmug_site_origin=SITE):
          intro("404", "Page not found.", "The page you’re looking for is unavailable. Explore our photography or contact the studio.") +
          cta("Find your next session.", "Browse our work or tell us what you’d like photographed.", "/index.html", "Return home"),
          noindex=True)
-    page("index.html", "Bay Area Photography Studio",
-         f"Bay Area portraits, studio sessions, weddings, events, headshots, and commercial photography by Enhance Visual Studio. {SLOGAN}", home())
+    page("index.html", "Photography Studio in Oakland, California",
+         f"Oakland, California portraits, studio sessions, weddings, events, headshots, and commercial photography by Enhance Visual Studio. {SLOGAN}", home())
     page("events.html", "Event Photography & Galleries", "Find your Enhance Visual Studio event gallery or request a private photography gallery link.", events())
-    page("services.html", "Photography Services", "Explore Bay Area portrait, wedding, event, headshot, branding, and commercial photography.", services())
+    page("services.html", "Photography Services", "Explore Oakland, California portrait, wedding, event, headshot, branding, and commercial photography.", services())
     page("portfolio.html", "Photography Portfolio", "Browse studio portraits, editorial photography and engagement imagery by Enhance Visual Studio.", portfolio())
-    page("about.html", "Raheim Dunkley", "Meet Raheim Dunkley, founder and photographer behind Enhance Visual Studio in Oakland, serving the San Francisco Bay Area.", f'''
+    page("about.html", "Raheim Dunkley", "Meet Raheim Dunkley, founder and photographer behind Enhance Visual Studio in Oakland, California.", f'''
     <section class="founder wrap" aria-labelledby="founder-name">
       <img src="images/display/raheim-dunkley-960.webp"
            srcset="images/display/raheim-dunkley-640.webp 640w, images/display/raheim-dunkley-960.webp 960w, images/display/raheim-dunkley-1254.webp 1254w"
@@ -706,9 +706,9 @@ def build(smugmug_site_origin=SITE):
       </div>
     </section>''')
     page("packages.html", "Photography Packages & Pricing", "Compare Essential, Signature and Creative Campaign photography packages from Enhance Visual Studio.", packages())
-    page("book.html", "Book a Photography Session", "Request a Bay Area photography session or a custom quote from Enhance Visual Studio.", inquiry(True))
-    page("studio-rental.html", "Bay Area Photo Studio Rental", "Rent Enhance Visual Studio in the Bay Area for $50 per hour with a two-hour minimum. Choose studio time and pay in full through MAJORITY.", studio_rental())
-    page("contact.html", "Contact", "Contact Enhance Visual Studio for photography and session inquiries in the San Francisco Bay Area.", inquiry(False))
+    page("book.html", "Book a Photography Session", "Request a photography session in Oakland, California or a custom quote from Enhance Visual Studio.", inquiry(True))
+    page("studio-rental.html", "Photo Studio Rental in Oakland, California", "Rent Enhance Visual Studio in Oakland, California for $50 per hour with a two-hour minimum. Choose studio time and pay in full through MAJORITY.", studio_rental())
+    page("contact.html", "Contact", "Contact Enhance Visual Studio for photography and session inquiries in Oakland, California.", inquiry(False))
     policy_cards = "".join(f'<article class="service-card"><h2>{name}</h2><p>{copy}</p></article>' for name, copy in POLICIES)
     page("policies.html", "Booking Policies", "Read Enhance Visual Studio’s photography booking and delivery policies.",
          intro("Photography sessions", "Terms of Booking.", "Review retainers, scheduling, delivery and creative direction before reserving your session.") +
@@ -728,17 +728,17 @@ def build(smugmug_site_origin=SITE):
         encoding="utf-8",
     )
     extra = ["collective", "seasonal", "privacy", "faq", "studio-rental"]
-    page("seasonal.html","Seasonal Photography","Check the Bay Area studio calendar for limited sessions.",intro("Bay Area photography","Studio calendar.","Explore limited photography sessions as dates become available.") + seasonal())
+    page("seasonal.html","Seasonal Photography","Check our Oakland studio calendar for limited sessions.",intro("Oakland, California","Studio calendar.","Explore limited photography sessions as dates become available.") + seasonal())
     page("privacy.html","Privacy Policy","How studio requests, rental reservations, and private galleries work.",intro("Privacy Policy","Your inquiry.","The studio receives your form details and optional image previews by email through Cloudflare to respond to your request. Studio rental reservations also store your contact details, shoot notes, selected time, amount and reservation status in the studio’s Cloudflare booking database. Payments are made through MAJORITY. Do not enter card or bank account details in our forms. The site uses network information to limit spam. Only share links you have permission to share.") + cta("Your information","Contact the studio about your inquiry, reservation, information, or access to your private SmugMug gallery.","contact.html","Contact the studio"))
     questions = [("Is my date reserved?", "A request starts a conversation. The studio must confirm availability and receive your non-refundable retainer."),("What if my plans change?",POLICIES[2][1]),("When will I see my photographs?",POLICIES[4][1]),("Can I request RAW files?",POLICIES[5][1]),("Where is my gallery?","Use your private delivery link or request it through Client Galleries.")]
     page("faq.html","Photography FAQs","Booking, scheduling and gallery questions.",intro("Studio guide","Frequently asked questions.","From the first inquiry to your private gallery.") + '<section class="wrap section">' + "".join(f'<details class="answer"><summary>{q}</summary><p>{a}</p></details>' for q,a in questions) + '</section>' + cta("Review the details","Read our scheduling, creative direction and delivery terms.","policies.html","Terms of Booking"))
-    page("collective.html","Enhance Creative Collective","Apply to collaborate on Bay Area photography projects.",intro("Bay Area collaborations","Enhance Creative Collective","Models, makeup artists, hair and fashion stylists, designers, creative directors, photographers and content creators are welcome to share a concept.") + '<section class="section wrap inquiry-grid"><aside><h2>Pitch a shoot.</h2><p>Tell us what you bring to the set and who you’d like to work with. Applying does not guarantee a collaboration, compensation or representation.</p></aside><div>' + request_form(False, True) + '</div></section>')
+    page("collective.html","Enhance Creative Collective","Apply to collaborate on photography projects in Oakland, California.",intro("Oakland, California","Enhance Creative Collective","Models, makeup artists, hair and fashion stylists, designers, creative directors, photographers and content creators are welcome to share a concept.") + '<section class="section wrap inquiry-grid"><aside><h2>Pitch a shoot.</h2><p>Tell us what you bring to the set and who you’d like to work with. Applying does not guarantee a collaboration, compensation or representation.</p></aside><div>' + request_form(False, True) + '</div></section>')
     for entries in SERVICES.values():
         for slug,name,copy in entries:
             route = slug+"-photography"
             extra.append(route)
             choices = "".join(f'<a class="text-link" href="book.html?service={slug}&amp;package={key}">{PACKAGES[key][0]} · ${PACKAGES[key][1]}</a>' for key in PACKAGE_SERVICES.get(slug,[]))
-            page(route+".html", name+" in the Bay Area", copy+" San Francisco Bay Area.", intro("San Francisco Bay Area",name,copy) + service_story(slug) + '<div class="wrap actions">'+choices+'</div>' + cta("Plan your session","Share your preferred setting, dates and the photographs you have in mind.","book.html?service="+slug,"Request a Quote") + '<div class="wrap section"><a class="text-link" href="services.html">All photography services</a></div>')
+            page(route+".html", name+" in Oakland, California", copy+" Oakland, California.", intro("Oakland, California",name,copy) + service_story(slug) + '<div class="wrap actions">'+choices+'</div>' + cta("Plan your session","Share your preferred setting, dates and the photographs you have in mind.","book.html?service="+slug,"Request a Quote") + '<div class="wrap section"><a class="text-link" href="services.html">All photography services</a></div>')
     urls = extra + ["", "events.html", "services.html", "portfolio.html", "about.html",
             "packages.html", "book.html", "contact.html", "policies.html"]
     (ROOT / "sitemap.xml").write_text(
