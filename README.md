@@ -1,5 +1,15 @@
 # Enhance Visual Studio website
 
+## Studio rentals
+
+The new **Rent the Studio** page supports $50/hour rentals with a two-hour
+minimum, 8 a.m.–8 p.m. Pacific availability, and 30-minute cleanup intervals.
+MAJORITY reservations remain pending until staff
+verify payment and email confirmation. Setup, calendar administration, payment
+destinations, activation, and local tests are documented in
+[studio booking setup](docs/studio-booking-setup.md). Rentals are disabled until
+their separate studio database and Google free/busy credentials are configured.
+
 Cloudflare Pages project `enhancevisualstudio-site` serves the GitHub repository
 `EnhanceVisualStudio/enhancevisualstudio-site`. The production branch is `main`.
 Booking and contact both POST to the same-origin `/api/inquiry` route. The Pages

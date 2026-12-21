@@ -95,6 +95,7 @@ PHOTOS = {
 }
 NAV = [
     ("index.html", "Home"), ("services.html", "Photography Services"), ("packages.html", "Packages"), ("portfolio.html", "Portfolio"),
+    ("studio-rental.html", "Rent the Studio"),
     ("about.html", "About"), ("collective.html", "Creative Collective"), ("contact.html", "Contact"),
 ]
 
@@ -115,6 +116,8 @@ def photo(number, sizes, *, eager=False, high=False):
 
 
 def page(path, title, description, content, *, noindex=False):
+    rental_assets = ('<link rel="stylesheet" href="assets/studio-rental.css">\n'
+                     '  <script type="module" src="assets/studio-booking.mjs"></script>') if path == "studio-rental.html" else ""
     link_prefix = "/" if path == "404.html" else ""
     robots = '\n  <meta name="robots" content="noindex, follow">' if noindex else ""
     canonical = SITE + ("/" if path == "index.html" else "/" + Path(path).stem)
@@ -165,6 +168,7 @@ def page(path, title, description, content, *, noindex=False):
   <link rel="stylesheet" href="{link_prefix}style.css">
   <script type="application/ld+json">{schema}</script>
   <script type="module" src="{link_prefix}script.js"></script>
+  {rental_assets}
 </head>
 <body>
   <div class="site-scroll">
@@ -192,7 +196,7 @@ def page(path, title, description, content, *, noindex=False):
           <a href="mailto:{EMAIL}">{EMAIL}</a>
           <div class="footer-links">{socials}</div>
         </div>
-        <div class="footer-links"><a href="{link_prefix}events.html">Client Galleries</a><a href="{link_prefix}faq.html">FAQs</a><a href="{link_prefix}privacy.html">Privacy Policy</a><a href="{link_prefix}policies.html">Terms of Booking</a></div>
+        <div class="footer-links"><a href="{link_prefix}studio-rental.html">Rent the Studio</a><a href="{link_prefix}events.html">Client Galleries</a><a href="{link_prefix}faq.html">FAQs</a><a href="{link_prefix}privacy.html">Privacy Policy</a><a href="{link_prefix}policies.html">Terms of Booking</a></div>
       </div>
     </div>
     <p class="copyright">{COPYRIGHT}</p>
@@ -273,6 +277,10 @@ def home():
       </div>
       <div class="section-heading"><h2>Selected <em>work.</em></h2><a class="text-link" href="portfolio.html">Full portfolio ↗</a></div>
       <div class="spread"><a href="portfolio.html?category=editorial">{photo(8,"60vw")}</a><a href="portfolio.html?category=portraits">{photo(6,"30vw")}</a></div>
+    </div></section>
+    <section class="section"><div class="wrap cta-panel rental-callout">
+      <div><p class="eyebrow">For photographers &amp; creators · Bay Area</p><h2>Your vision.<br><em>Your studio time.</em></h2><p>Rent Enhance Visual Studio for your next shoot. $50 per hour · 2-hour minimum.</p></div>
+      <a class="button" href="studio-rental.html">Book studio time <span aria-hidden="true">↗</span></a>
     </div></section>
     {seasonal()}
     <section class="section event-feature"><div class="wrap event-split">
@@ -525,6 +533,74 @@ def request_form(booking, collective=False):
     <noscript><p>To send a request with JavaScript disabled, email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p></noscript>'''
 
 
+def studio_rental():
+    return f'''
+    <section class="rental-hero"><div class="wrap rental-hero-grid">
+      <div><p class="eyebrow"><span class="gold-rule"></span>Bay Area · For photographers &amp; creators</p>
+        <h1>Your vision.<br><em>Your studio time.</em></h1>
+        <p class="lede">A space to shape the light, build your concept, and make something that feels like you.</p>
+        <div class="actions"><a class="button" href="#reserve">Find your time <span aria-hidden="true">↘</span></a><a class="text-link" href="book.html">Need a photographer?</a></div>
+      </div>
+      <aside class="rental-rate"><p class="eyebrow">Enhance Visual Studio</p><p class="rental-price">$50<span> / hour</span></p>
+        <p>2-hour minimum · from $100</p><div class="rental-rate-rule"></div>
+        <dl><div><dt>Location</dt><dd>Bay Area, California</dd></div><div><dt>Studio hours</dt><dd>8 a.m.–8 p.m. daily</dd></div><div><dt>Between rentals</dt><dd>30-minute cleanup buffer</dd></div></dl>
+        <p class="field-note">Studio space rental. Photography services are booked separately.</p>
+      </aside>
+    </div></section>
+    <section class="section wrap" id="reserve" aria-labelledby="rental-title">
+      <div class="section-heading"><div><p class="eyebrow">Make room for your next idea</p><h2 id="rental-title">Book the <em>space.</em></h2></div><p class="rental-timezone">All times are Pacific.</p></div>
+      <div class="rental-layout">
+        <form id="rental-form" class="rental-form">
+          <fieldset><legend><span>01</span> Choose your date &amp; duration</legend>
+            <div class="form-grid"><label for="rental-date">Rental date<input type="date" id="rental-date" name="date" required></label>
+            <label for="rental-duration">How long?<select id="rental-duration" name="duration" required><option value="120">2 hours · $100</option></select></label></div>
+            <p class="field-note">Rentals start in 30-minute increments, up to 90 days ahead. Include setup and pack-down in your rental time.</p>
+          </fieldset>
+          <fieldset><legend><span>02</span> Pick an available start time</legend>
+            <p id="availability-status" class="field-note" role="status" aria-live="polite">Choose a date to check availability.</p>
+            <div id="rental-times" class="rental-times" role="group" aria-label="Available starting times"></div>
+            <button id="refresh-times" class="text-button" type="button" hidden>Check availability again ↻</button>
+          </fieldset>
+          <fieldset><legend><span>03</span> Your shoot &amp; payment</legend>
+            <div class="form-grid"><label for="rental-name">Full name<input id="rental-name" name="name" maxlength="120" autocomplete="name" required></label>
+              <label for="rental-email">Email address<input id="rental-email" type="email" name="email" maxlength="254" autocomplete="email" required></label></div>
+            <div class="form-grid"><label for="rental-phone">Phone <small>(optional)</small><input id="rental-phone" type="tel" name="phone" maxlength="30" autocomplete="tel"></label>
+              <label for="rental-people">Total people on set<input id="rental-people" type="number" name="people" min="1" max="9999" required></label></div>
+            <label for="rental-message">Tell us about your shoot<textarea id="rental-message" name="message" minlength="10" maxlength="1400" rows="4" placeholder="What are you creating? Mention any lighting, backdrop, or equipment requests." required></textarea></label>
+            <input type="hidden" name="paymentMethod" value="majority">
+            <p class="field-note">Full payment is due upfront through MAJORITY. You’ll see your exact total, recipient and reference before opening the payment page.</p>
+            <label class="rental-consent"><input type="checkbox" name="agreement" required><span>I understand full payment is due upfront and my time is held pending payment verification and the studio will confirm my reservation by email. I have read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+            <div class="request-trap" aria-hidden="true"><label for="rental-website">Leave empty<input id="rental-website" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <button class="button rental-submit" type="submit" disabled>Reserve &amp; see payment details <span aria-hidden="true">↗</span></button>
+            <p id="rental-status" class="form-status" role="status" aria-live="polite"></p>
+          </fieldset>
+        </form>
+        <aside class="rental-summary" aria-labelledby="rental-summary-title"><p class="eyebrow">Your studio time</p><h3 id="rental-summary-title">Make it yours.</h3>
+          <dl><div><dt>Date</dt><dd id="summary-date">Select a date</dd></div><div><dt>Time</dt><dd id="summary-time">Choose a start time</dd></div><div><dt>Duration</dt><dd id="summary-duration">2 hours</dd></div><div><dt>Hourly rate</dt><dd>$50</dd></div></dl>
+          <div class="rental-total"><span>Rental total</span><strong id="summary-total">$100</strong></div>
+          <p class="field-note">The 30-minute buffer is outside your rental and is not charged. Equipment requests are confirmed separately.</p>
+          <p class="rental-note">Reserve your time, pay in full through MAJORITY, then look for the studio’s confirmation email.</p>
+          <a class="text-link" href="mailto:{EMAIL}">Questions? Email the studio ↗</a>
+        </aside>
+      </div>
+      <section class="rental-result" id="rental-result" hidden tabindex="-1" aria-labelledby="result-title">
+        <p class="eyebrow">Reservation received · payment pending</p><h2 id="result-title">Your next <em>step.</em></h2>
+        <p id="reservation-message"></p><dl id="reservation-details"></dl>
+        <div class="payment-instructions"><h3 id="payment-title">Payment instructions</h3><p id="payment-instructions"></p><p id="payment-recipient"></p>
+          <a class="button" id="payment-link" target="_blank" rel="noopener noreferrer" hidden>Open MAJORITY ↗</a></div>
+        <p class="field-note">Include your reservation reference with your payment. A transfer screenshot does not confirm a booking. Contact the studio for changes, cancellations, or refund questions.</p>
+        <div class="actions"><a class="text-link" id="email-reference">Email the studio about this reservation ↗</a><a class="text-link" href="studio-rental.html">Start another reservation</a></div>
+      </section>
+      <noscript><p>To reserve studio time, email <a href="mailto:{EMAIL}">{EMAIL}</a> with your date, time and duration.</p></noscript>
+    </section>
+    <section class="wrap section rental-faq"><p class="eyebrow">Before your shoot</p><h2>A few <em>details.</em></h2>
+      <details class="answer"><summary>Is this a photography session?</summary><p>This booking is for studio space. Bring your photographer or book a photography session separately through <a href="book.html">Book a session</a>.</p></details>
+      <details class="answer"><summary>Can I request lighting and backdrops?</summary><p>Include your equipment needs in the reservation notes. We’ll confirm availability and any equipment charges before you use the equipment.</p></details>
+      <details class="answer"><summary>When is my booking confirmed?</summary><p>Your selected time is held when your reservation is accepted. Full payment is required upfront through MAJORITY. Opening the payment link or returning here does not confirm receipt. Your booking is confirmed when the studio emails you after verifying payment.</p></details>
+      <details class="answer"><summary>Where do I go?</summary><p>The studio is in the Bay Area. Arrival and access instructions are shared directly with confirmed renters.</p></details>
+    </section>'''
+
+
 def inquiry(booking):
     title = "Book a session." if booking else "Contact the studio."
     description = ("Choose a photography service, share your preferred dates, and ask about availability."
@@ -550,6 +626,8 @@ def build_smugmug_customization(site_origin=SITE):
     folder.mkdir(exist_ok=True)
     nav = []
     for url, label in NAV:
+        if url == "studio-rental.html":
+            continue
         target = "/" if url == "events.html" else site_origin + ("/" if url == "index.html" else "/" + Path(url).stem)
         nav.append(f'<a href="{target}">{label}</a>')
     nav.append(f'<a class="evs-button" href="{site_origin}/book">Book a Session</a>')
@@ -591,6 +669,7 @@ def build(smugmug_site_origin=SITE):
          </div></section>{cta("Plan a photography session.", "Tell us what you’d like photographed.")}''')
     page("packages.html", "Photography Packages & Pricing", "Compare Essential, Signature and Creative Campaign photography packages from Enhance Visual Studio.", packages())
     page("book.html", "Book a Photography Session", "Request a Bay Area photography session or a custom quote from Enhance Visual Studio.", inquiry(True))
+    page("studio-rental.html", "Bay Area Photo Studio Rental", "Rent Enhance Visual Studio in the Bay Area for $50 per hour with a two-hour minimum. Choose studio time and pay in full through MAJORITY.", studio_rental())
     page("contact.html", "Contact", "Contact Enhance Visual Studio for photography and session inquiries in the San Francisco Bay Area.", inquiry(False))
     policy_cards = "".join(f'<article class="service-card"><h2>{name}</h2><p>{copy}</p></article>' for name, copy in POLICIES)
     page("policies.html", "Booking Policies", "Read Enhance Visual Studio’s photography booking and delivery policies.",
@@ -609,9 +688,9 @@ def build(smugmug_site_origin=SITE):
         "// Generated by tools/build_site.py.\nexport const catalog = " + json.dumps(catalog, indent=2, ensure_ascii=False) + ";\n",
         encoding="utf-8",
     )
-    extra = ["collective", "seasonal", "privacy", "faq"]
+    extra = ["collective", "seasonal", "privacy", "faq", "studio-rental"]
     page("seasonal.html","Seasonal Photography","Check the Bay Area studio calendar for limited sessions.",intro("Bay Area photography","Studio calendar.","Explore limited photography sessions as dates become available.") + seasonal())
-    page("privacy.html","Privacy Policy","How studio requests and private galleries work.",intro("Privacy Policy","Your inquiry.","The studio receives your form details and optional image previews by email through Cloudflare to respond to your request. The site uses network information to limit spam. Only share links you have permission to share. Leave out payment information.") + cta("Private galleries","Edited photographs are delivered through private SmugMug galleries. Contact us about access, image use or your information.","contact.html","Contact the studio"))
+    page("privacy.html","Privacy Policy","How studio requests, rental reservations, and private galleries work.",intro("Privacy Policy","Your inquiry.","The studio receives your form details and optional image previews by email through Cloudflare to respond to your request. Studio rental reservations also store your contact details, shoot notes, selected time, amount and reservation status in the studio’s Cloudflare booking database. Payments are made through MAJORITY. Do not enter card or bank account details in our forms. The site uses network information to limit spam. Only share links you have permission to share.") + cta("Your information","Contact the studio about your inquiry, reservation, information, or access to your private SmugMug gallery.","contact.html","Contact the studio"))
     questions = [("Is my date reserved?", "A request starts a conversation. The studio must confirm availability and receive your non-refundable retainer."),("What if my plans change?",POLICIES[2][1]),("When will I see my photographs?",POLICIES[4][1]),("Can I request RAW files?",POLICIES[5][1]),("Where is my gallery?","Use your private delivery link or request it through Client Galleries.")]
     page("faq.html","Photography FAQs","Booking, scheduling and gallery questions.",intro("Studio guide","Frequently asked questions.","From the first inquiry to your private gallery.") + '<section class="wrap section">' + "".join(f'<details class="answer"><summary>{q}</summary><p>{a}</p></details>' for q,a in questions) + '</section>' + cta("Review the details","Read our scheduling, creative direction and delivery terms.","policies.html","Terms of Booking"))
     page("collective.html","Enhance Creative Collective","Apply to collaborate on Bay Area photography projects.",intro("Bay Area collaborations","Enhance Creative Collective","Models, makeup artists, hair and fashion stylists, designers, creative directors, photographers and content creators are welcome to share a concept.") + '<section class="section wrap inquiry-grid"><aside><h2>Pitch a shoot.</h2><p>Tell us what you bring to the set and who you’d like to work with. Applying does not guarantee a collaboration, compensation or representation.</p></aside><div>' + request_form(False, True) + '</div></section>')

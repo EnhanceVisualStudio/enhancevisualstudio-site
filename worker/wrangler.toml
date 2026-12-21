@@ -16,6 +16,7 @@ enabled = true
 head_sampling_rate = 0.01
 
 [vars]
+STUDIO_BOOKING_ENABLED = "false"
 ALLOWED_ORIGINS = "https://www.enhancevisualstudio.com,https://enhancevisualstudio.com"
 
 [[send_email]]
@@ -47,7 +48,9 @@ enabled = true
 head_sampling_rate = 0.01
 
 [env.preview.vars]
-ALLOWED_ORIGINS = "https://codex-evs-redesign.enhancevisualstudio-site.pages.dev"
+STUDIO_BOOKING_ENABLED = "true"
+STUDIO_PREVIEW = "true"
+ALLOWED_ORIGINS = "https://codex-evs-redesign.enhancevisualstudio-site.pages.dev,https://codex-studio-rentals.enhancevisualstudio-site.pages.dev"
 
 [[env.preview.send_email]]
 name = "EMAIL"
@@ -60,3 +63,13 @@ namespace_id = "49127532"
 [env.preview.ratelimits.simple]
 limit = 6
 period = 60
+
+[[d1_databases]]
+binding = "STUDIO_DB"
+database_name = "evs-studio-rentals"
+database_id = "549591ec-d3a4-45e5-abd3-97fbfcd594ea"
+
+[[env.preview.d1_databases]]
+binding = "STUDIO_DB"
+database_name = "evs-studio-rentals-preview"
+database_id = "0219fe9f-8e9a-42fe-b49e-c73275ce7d92"

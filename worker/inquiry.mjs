@@ -1,5 +1,6 @@
 import { preview } from "./preview.mjs";
 import { catalog } from "../assets/booking-catalog.mjs";
+import { handleStudio } from "./studio-rental.mjs";
 
 const INBOX = "hello@enhancevisualstudio.com";
 const MAX_BYTES = 16 * 1024;
@@ -145,6 +146,7 @@ function validate(input) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/studio/")) return handleStudio(request, env);
     if (url.pathname !== "/api/inquiry") return failure(404, "Endpoint not found.");
     if (request.method !== "POST") return failure(405, "Use POST for inquiries.", { Allow: "POST" });
 
