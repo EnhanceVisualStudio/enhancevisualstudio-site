@@ -1,0 +1,20 @@
+{
+  "name": "evs-client-galleries",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node preview.mjs",
+    "test": "node test.cjs && node permissions.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "jose": "^6.3.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0",
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}

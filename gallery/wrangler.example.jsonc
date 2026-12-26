@@ -1,0 +1,17 @@
+{
+  "name": "evs-client-galleries-preview",
+  "main": "api.mjs",
+  "compatibility_date": "2026-08-06",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  "vars": {
+    "ORIGIN": "REPLACE_WITH_EXACT_HTTPS_EVS_ORIGIN",
+    "MAX_BYTES": "8000000000",
+    "WRITE_LIMIT": "500000",
+    "READ_LIMIT": "5000000",
+    "ACCESS_TEAM": "REPLACE_TEAM_SLUG",
+    "ACCESS_AUD": "REPLACE_APPLICATION_AUD"
+  },
+  "d1_databases": [{"binding":"DB","database_name":"evs-client-galleries-preview","database_id":"REPLACE_D1_UUID"}]
+}

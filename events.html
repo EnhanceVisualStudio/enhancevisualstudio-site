@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="style.css">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://www.enhancevisualstudio.com/#studio", "name": "Enhance Visual Studio", "url": "https://www.enhancevisualstudio.com/", "email": "hello@enhancevisualstudio.com", "logo": "https://www.enhancevisualstudio.com/assets/enhance-visual-studio-logo.webp", "image": "https://www.enhancevisualstudio.com/images/display/9-960.jpg", "slogan": "Pose. Click. Enhance", "description": "Photography studio in Oakland, California for portraits, celebrations, and commercial work.", "areaServed": {"@type": "Place", "name": "Oakland, California"}, "sameAs": ["https://instagram.com/enhancevisualstudio", "https://tiktok.com/@enhancevisualstudio", "https://youtube.com/@enhancevisualstudio", "https://facebook.com/enhancevisualstudio"]}</script>
   <script type="module" src="script.js"></script>
-
+  <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="assets/gallery/gallery.css"><script type="module" src="assets/gallery/app.mjs"></script>
 </head>
 <body>
   <div class="site-scroll">
@@ -41,28 +41,17 @@
   </header>
   <main id="main" tabindex="-1">
 
-    <section class="section"><div class="wrap event-split event-intro">
-      <div class="event-copy">
-        <p class="eyebrow">Event photography / Oakland, California</p>
-        <h1>Your moments.<br><em>Your photographs.</em></h1>
-
-          <p>Event galleries are being prepared. For an existing album or a private client link, contact the studio.</p>
-          <a class="button" href="mailto:hello@enhancevisualstudio.com?subject=Event%20gallery%20request">Request your gallery link</a>
-        <p class="event-contact"><a href="mailto:hello@enhancevisualstudio.com">hello@enhancevisualstudio.com</a></p>
-      </div>
-      <figure><img src="images/display/10-480.jpg" srcset="images/display/10-480.jpg 480w, images/display/10-960.jpg 960w, images/display/10-1440.jpg 1440w, images/display/10-1920.jpg 1920w" sizes="(max-width: 760px) 90vw, 48vw" width="1997" height="1123" alt="Couple posing beneath a white parasol at an outdoor celebration" loading="eager" decoding="async" fetchpriority="high">
-        <figcaption>Engagement photography by Enhance Visual Studio</figcaption>
-      </figure>
-    </div></section>
-
-    <section class="section"><div class="wrap cta-panel">
-      <div><h2>Bring your next event into focus.</h2><p>Photography for celebrations, gatherings, and the moments in between.</p></div>
-      <a class="button" href="book.html?service=events&amp;package=custom">Book a photographer <span aria-hidden="true">↗</span></a>
-    </div></section>
+    <section class="wrap evg" id="evg" data-mode="events">
+      <p class="eyebrow">Enhance Visual Studio</p>
+      <h1>Client galleries</h1>
+      <div id="evg-body"><p role="status" class="loading">Opening galleries…</p></div>
+      <p id="evg-note" role="status" aria-live="polite"></p>
+      <noscript>Please enable JavaScript or email hello@enhancevisualstudio.com for gallery access.</noscript>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <div class="footer-line footer-brand"><p class="footer-name">Enhance Visual Studio</p><p>Pose. Click. Enhance</p></div>
+      <div class="footer-line footer-brand"><p class="footer-name">Enhance Visual Studio</p><p>Pose. Click. Enhance.</p></div>
       <div class="footer-line footer-contact">
         <p><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1a8 8 0 0 0-8 8c0 5.2 8 14 8 14s8-8.8 8-14a8 8 0 0 0-8-8Zm0 5a3 3 0 1 1 0 6 3 3 0 1 1 0-6Z"/></svg>Oakland, California</p>
         <a href="mailto:hello@enhancevisualstudio.com"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1.5" y="4" width="21" height="16" rx="2"/><path d="m2 5 10 8 10-8"/></g></svg>hello@enhancevisualstudio.com</a>

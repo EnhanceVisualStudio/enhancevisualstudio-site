@@ -8,8 +8,8 @@
 - Deploy only to `enhancevisualstudio.com` and its own Cloudflare resources. Do not change shared account-level settings, DNS, or another brand's infrastructure.
 - Before any deployment, verify the active Git repository, current branch, deployment target, and environment variables. Stop if any project identity or target is ambiguous.
 
-- Gallery publishing and client delivery use the EVS SmugMug account, with Luna branding. Use native galleries, folders, privacy, downloads, search, and Lightroom publishing. Do not build a custom Studio Manager or add gallery databases, storage services, or authentication backends.
-- The planned gallery host is gallery.enhancevisualstudio.com. Keep public links gated until the destination works for signed-out visitors over HTTPS. Keep subscription purchases, sales pricing, DNS changes, and production releases subject to the user's explicit authorization. Booking infrastructure remains independent.
+- Authorize EVS Client Galleries with a private Google Drive folder, drive.file access only, an authenticated admin dashboard and server-side gallery permissions. Keep credentials and original photographs outside Git. Enforce an 8 GB maximum including previews and pending uploads. Use only free services without billing, automatic overages or payment details.
+- Preserve existing SmugMug galleries and links. Keep booking independent. Test privately with synthetic images and show a working preview before requesting explicit approval for production. Keep DNS changes subject to separate approval.
 
 - The finalized text slogan is exactly "Pose. Click. Enhance" with no final period. Use it across website copy, metadata, marketing, and SmugMug customization. Preserve the supplied logo artwork and the black, gold, and metallic silver identity.
 

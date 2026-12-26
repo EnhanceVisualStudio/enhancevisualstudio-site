@@ -1,0 +1,404 @@
+.evg {
+  padding-block: clamp(2rem, 5vw, 5rem);
+  overflow-wrap: anywhere;
+  min-height: 52vh;
+}
+.evg h1 {
+  font:
+    500 clamp(2.2rem, 6vw, 5.4rem)/1.06 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  max-width: 22ch;
+  margin: 1.2rem 0;
+}
+.evg h2 {
+  font:
+    500 clamp(1.7rem, 3vw, 2.8rem)/1.1 Georgia,
+    serif;
+  margin: 0.5rem 0;
+}
+.evg p,
+.evg small {
+  color: var(--muted);
+}
+.evg .copy {
+  max-width: 60ch;
+  white-space: pre-line;
+}
+.evg .bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-block: 1.2rem;
+}
+.evg a:not(.button) {
+  color: var(--gold-light);
+  text-underline-offset: 0.3em;
+}
+.evg button:not(.button),
+.evg .bar a:not(.button) {
+  border: 1px solid var(--line);
+  background: #111;
+  color: var(--white);
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 2px;
+  font-size: 0.89rem;
+  text-decoration: none;
+}
+.evg button:disabled {
+  opacity: 0.5;
+}
+.evg button:not(.button):is(:hover, [aria-pressed="true"]),
+.evg .bar a:not(.button):hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.evg :focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+.evg .albums,
+.evg .manage-grid,
+.evg .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 1.25rem;
+  margin-block: 2rem;
+}
+.evg .album {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  min-height: 320px;
+  background: linear-gradient(135deg, #26251e, #0a0909);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  padding: 1.6rem;
+}
+.evg .album img,
+.evg .album:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.6s;
+}
+.evg .album:hover img {
+  transform: scale(1.035);
+}
+.evg .album:after {
+  content: "";
+  background: linear-gradient(transparent, #000e);
+  z-index: -1;
+}
+.evg .album h2 {
+  color: white;
+}
+.evg .blank {
+  position: absolute;
+  top: 5%;
+  right: 10%;
+  font: 6rem Georgia;
+  color: #edc47630;
+}
+.evg .usage,
+.evg form {
+  border-block: 1px solid var(--line);
+  padding-block: 1.4rem;
+  margin-bottom: 1.5rem;
+}
+.evg form:not(.fields) {
+  max-width: 440px;
+}
+.evg label {
+  display: block;
+  font-size: 0.89rem;
+  color: var(--gold-light);
+}
+.evg :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.75rem;
+  background: #101010;
+  border: 1px solid #48453c;
+  color: white;
+  margin-block: 0.45rem 1rem;
+  font-size: 16px;
+}
+.evg input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin: 0.5rem;
+  accent-color: var(--gold);
+}
+.evg .wide {
+  grid-column: 1/-1;
+}
+.evg progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0.8rem 0;
+  accent-color: var(--gold);
+}
+#drop {
+  border: 1px dashed var(--gold);
+  padding: 1.5rem;
+  text-align: center;
+}
+.evg .manage-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+}
+.evg .manage-grid img {
+  height: 230px;
+  object-fit: contain;
+  width: 100%;
+}
+.evg .masonry {
+  columns: 4 250px;
+  column-gap: 0.8rem;
+  margin-block: 1.6rem;
+}
+.evg .masonry article {
+  position: relative;
+  break-inside: avoid;
+  margin-bottom: 0.8rem;
+  background: #151515;
+}
+.evg .masonry button[data-view] {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  min-height: 140px;
+}
+.evg .masonry img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: appear 0.45s;
+}
+.evg .masonry .heart,
+.evg .pick {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  background: #000a;
+  border: none;
+  font: 1.45rem/1 system-ui;
+  border-radius: 50%;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.evg .pick {
+  left: 0.45rem;
+}
+#light {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #050505;
+  color: white;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+#light[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#light .bar {
+  justify-content: center;
+  margin: 0.45rem;
+  gap: 0.3rem;
+}
+#light .bar button {
+  padding: 0.35rem 0.6rem;
+  min-width: 44px;
+}
+#light .stage {
+  overflow: hidden;
+  touch-action: none;
+}
+#light img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#light-note {
+  color: var(--gold);
+  text-align: center;
+}
+#evg-note:not(:empty) {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.8rem 1.2rem;
+  max-width: 94vw;
+  width: max-content;
+  background: #211f17;
+  color: var(--gold-light);
+  border: 1px solid var(--gold);
+  z-index: 9;
+  pointer-events: none;
+}
+.evg .loading:before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.8rem;
+  border: 2px solid #443725;
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: evspin 0.9s linear infinite;
+}
+@keyframes evspin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 650px) {
+  .evg .masonry {
+    columns: 2;
+    column-gap: 0.45rem;
+  }
+  .evg .masonry article {
+    margin-bottom: 0.45rem;
+  }
+  .evg .masonry .heart,
+  .evg .pick {
+    top: 0.2rem;
+  }
+  .evg .masonry button[data-view] {
+    min-height: 70px;
+  }
+  .evg input[type="datetime-local"] {
+    appearance: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evg *,
+  .evg *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.evg .welcome {
+  background:
+    radial-gradient(ellipse at 98% 85%, #46331855, transparent 60%),
+    linear-gradient(115deg, #151514, #0b0b0b);
+  padding: clamp(1.35rem, 5vw, 4rem);
+  border: 1px solid #39342a;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1rem, 6vw, 6rem);
+  margin-block: 2rem;
+}
+.evg .welcome form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.evg .welcome small,
+.evg .kicker {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.72rem;
+}
+.evg .welcome p {
+  max-width: 43ch;
+  margin-top: 1rem;
+}
+.evg .welcome h2 {
+  margin: 0.8rem 0;
+}
+.evg .welcome .button {
+  margin-bottom: 1.25rem;
+}
+body:has(.evg) .footer-brand p:last-child {
+  white-space: nowrap;
+}
+.evg .masonry img,
+.evg .manage-grid img {
+  background: linear-gradient(105deg, #0c0c0b, #23221e, #10100d);
+  background-size: 220% 100%;
+}
+.evg .masonry img:not(.ready) {
+  animation: evsheen 1.5s infinite;
+}
+.evg .bar button.active {
+  border-color: var(--gold);
+}
+@keyframes evsheen {
+  to {
+    background-position: 200% 0;
+  }
+}
+@media (max-width: 760px) {
+  .evg .welcome {
+    grid-template-columns: 1fr;
+  }
+  .evg .welcome form {
+    min-width: 0;
+  }
+  .evg .welcome .button {
+    width: 100%;
+  }
+}
+.evg .fields > * {
+  min-width: 0;
+}
+.evg .bar #position {
+  font-variant-numeric: tabular-nums;
+}
+.evg .masonry article:focus-within {
+  outline: 1px solid var(--gold);
+}
+.evg .stage {
+  background: radial-gradient(ellipse, #151410, #050505);
+}
+@media (prefers-reduced-motion: reduce) {
+  .evg .masonry img:not(.ready) {
+    animation: none;
+  }
+}
+.evg > .eyebrow {
+  color: var(--gold);
+}
+.evg #all:not(:disabled) {
+  color: var(--ink);
+  background: var(--gold-fill);
+  border-color: transparent;
+  font-weight: 700;
+}
+.evg .masonry button[data-view] img {
+  opacity: 1;
+}

@@ -29,3 +29,6 @@ __pycache__/
 *.lrdata/
 *.lrcat.zip
 *.lrcat-data.zip
+/gallery/wrangler.local.jsonc
+/gallery/.preview-assets/
+/public/
