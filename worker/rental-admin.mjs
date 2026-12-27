@@ -1,3 +1,4 @@
+import { photoAdmin } from "./photo-admin.mjs";
 import { deliverRental } from "./rental-mail.mjs";
 const origin = "https://www.enhancevisualstudio.com";
 const reply = (data, status = 200) =>
@@ -42,6 +43,7 @@ export async function rentalAdmin(req, env, ctx) {
     if (auth.status !== 200 || (await auth.json()).hosted !== true)
       return unauthorized();
     const db = env.STUDIO_DB.withSession("first-primary");
+    if (url.pathname === "/api/gallery/admin/sessions") return await photoAdmin(req,env,db,reply,ctx);
     if (!post) {
       const status = url.searchParams.get("status") || "pending",
         offset = Number(url.searchParams.get("offset"));

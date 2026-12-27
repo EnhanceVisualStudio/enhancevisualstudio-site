@@ -1,3 +1,4 @@
+import { capturePhoto, processPhoto } from "./photo-admin.mjs";
 import { rentalAdmin } from "./rental-admin.mjs";
 import { deliverRental } from "./rental-mail.mjs";
 import { confirmReceipt } from "./confirmations.mjs";
@@ -149,10 +150,10 @@ function validate(input) {
 }
 
 export default {
-  async scheduled(event, env) { await deliverRental(env); },
+  async scheduled(event, env) { await Promise.all([deliverRental(env),processPhoto(env)]); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/gallery/admin/rentals") return rentalAdmin(request,env,ctx);
+    if (["/api/gallery/admin/rentals","/api/gallery/admin/sessions"].includes(url.pathname)) return rentalAdmin(request,env,ctx);
     if (url.pathname === "/api/studio/photography") return photographyTimes(request,env);
     if (url.pathname.startsWith("/api/studio/")) {
       const response = await handleStudio(request, env);
@@ -251,6 +252,10 @@ export default {
       return failure(502, "Delivery could not be confirmed. Please email " + INBOX + ".");
     }
 
+    if (booking && env.STUDIO_DB && env.STUDIO_PREVIEW!=="true") {
+      try { await capturePhoto(env,reference,data); }
+      catch { console.error("Photography record failed",reference); }
+    }
     // Never request a duplicate submission once the studio has accepted the request.
     const confirmation = confirmReceipt(env, data, reference).catch(() => {
       console.error(JSON.stringify({ event: "evs_confirmation_failed", reference }));

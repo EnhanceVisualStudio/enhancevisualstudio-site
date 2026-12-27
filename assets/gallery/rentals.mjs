@@ -4,7 +4,7 @@ const route = "admin/rentals";
 export async function rentals(signout) {
   page(
     "Studio rentals",
-    `<div class="bar"><a href="/admin">Galleries</a>${signout}</div>
+    `<div class="bar"><a href="/admin">Galleries</a><a href="#sessions">Photography sessions</a>${signout}</div>
  <p>Pacific time · Verify the full transfer in MAJORITY before confirming. The confirmation includes your private studio address.</p>
  <div class="bar" id="filters">${["Pending", "Confirmed", "Cancelled"].map((x) => `<button data-status="${x.toLowerCase()}">${x}</button>`).join("")}<button id="refresh">Refresh</button></div>
  <div id="rentals" aria-live="polite"></div>`,
