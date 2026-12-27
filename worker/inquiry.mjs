@@ -1,3 +1,4 @@
+import { confirmReceipt } from "./confirmations.mjs";
 import { photographyTimes, checkPhotoRequest } from "./photography.mjs";
 import { preview } from "./preview.mjs";
 import { catalog } from "../assets/booking-catalog.mjs";
@@ -146,7 +147,7 @@ function validate(input) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/studio/photography") return photographyTimes(request,env);
     if (url.pathname.startsWith("/api/studio/")) return handleStudio(request, env);
@@ -242,6 +243,12 @@ export default {
       return failure(502, "Delivery could not be confirmed. Please email " + INBOX + ".");
     }
 
+    // Never request a duplicate submission once the studio has accepted the request.
+    const confirmation = confirmReceipt(env, data, reference).catch(() => {
+      console.error(JSON.stringify({ event: "evs_confirmation_failed", reference }));
+    });
+    if (ctx?.waitUntil) ctx.waitUntil(confirmation);
+    else await confirmation;
     return reply(200, {
       ok: true,
       reference,
