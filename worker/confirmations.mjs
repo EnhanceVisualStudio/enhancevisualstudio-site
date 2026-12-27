@@ -17,12 +17,34 @@ export async function confirmReceipt(
     !env.MAIL_REFRESH_TOKEN
   )
     return;
+  const booking = kind === "booking";
+  const topic = booking
+    ? "photography booking request"
+    : service === "studio-rental"
+      ? "photo studio rental inquiry"
+      : "inquiry";
+  const text = [
+    "Thank you for contacting Enhance Visual Studio.",
+    "We received your " + topic + ". Your reference is " + reference + ".",
+    booking
+      ? "Your request does not reserve a date or confirm an appointment. We’ll review your session details and reply by email to discuss availability and next steps."
+      : service === "studio-rental"
+        ? "This inquiry does not hold studio time or confirm a reservation. We’ll reply by email to discuss your rental."
+        : "We’ll review your message and reply by email.",
+    "To add details, reply to this email and keep the reference in the subject line.",
+    "Enhance Visual Studio\r\nOakland, California\r\nPose. Click. Enhance",
+  ].join("\r\n\r\n");
+  return sendReceipt(env,email,reference,"We received your "+topic,text,http);
+}
+
+export async function sendReceipt(env,email,reference,subject,text,http=fetch) {
+  if (env.STUDIO_PREVIEW === "true" || !env.MAIL_REFRESH_TOKEN || /[\r\n]/.test(subject+reference)) throw Error("Invalid configuration");
   if (
     !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(
       email,
     ) ||
     /[\r\n]/.test(email) ||
-    !/^EVS-[A-F0-9]{8}-[A-F0-9]{4}$/.test(reference)
+    !/^EVS-R-[A-F0-9-]{36}$/.test(reference) && !/^EVS-[A-F0-9]{8}-[A-F0-9]{4}$/.test(reference)
   )
     throw Error("Invalid receipt");
   const recipient = email.toLowerCase().replace(/^([^@+]+)\+[^@]*@/, "$1@");
@@ -64,28 +86,11 @@ export async function confirmReceipt(
       until: Date.now() + Math.max(0, Number(grant.expires_in) - 120) * 1000,
     };
   }
-  const booking = kind === "booking";
-  const topic = booking
-    ? "photography booking request"
-    : service === "studio-rental"
-      ? "photo studio rental inquiry"
-      : "inquiry";
-  const text = [
-    "Thank you for contacting Enhance Visual Studio.",
-    "We received your " + topic + ". Your reference is " + reference + ".",
-    booking
-      ? "Your request does not reserve a date or confirm an appointment. We’ll review your session details and reply by email to discuss availability and next steps."
-      : service === "studio-rental"
-        ? "This inquiry does not hold studio time or confirm a reservation. We’ll reply by email to discuss your rental."
-        : "We’ll review your message and reply by email.",
-    "To add details, reply to this email and keep the reference in the subject line.",
-    "Enhance Visual Studio\r\nOakland, California\r\nPose. Click. Enhance",
-  ].join("\r\n\r\n");
   const message = [
     "From: Enhance Visual Studio <" + sender + ">",
     "To: <" + email + ">",
     "Reply-To: hello@enhancevisualstudio.com",
-    "Subject: We received your " + topic + " | " + reference,
+    "Subject: " + subject + " | " + reference,
     "Auto-Submitted: auto-replied",
     "MIME-Version: 1.0",
     "Content-Type: text/plain; charset=UTF-8",

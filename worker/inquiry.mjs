@@ -1,3 +1,4 @@
+import { deliverRental } from "./rental-mail.mjs";
 import { confirmReceipt } from "./confirmations.mjs";
 import { photographyTimes, checkPhotoRequest } from "./photography.mjs";
 import { preview } from "./preview.mjs";
@@ -147,10 +148,15 @@ function validate(input) {
 }
 
 export default {
+  async scheduled(event, env) { await deliverRental(env); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/studio/photography") return photographyTimes(request,env);
-    if (url.pathname.startsWith("/api/studio/")) return handleStudio(request, env);
+    if (url.pathname.startsWith("/api/studio/")) {
+      const response = await handleStudio(request, env);
+      if (response.status === 201 && ctx?.waitUntil) ctx.waitUntil(deliverRental(env));
+      return response;
+    }
     if (url.pathname !== "/api/inquiry") return failure(404, "Endpoint not found.");
     if (request.method !== "POST") return failure(405, "Use POST for inquiries.", { Allow: "POST" });
 

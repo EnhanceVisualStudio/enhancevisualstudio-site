@@ -19,6 +19,10 @@ function query(sql) {
   if(!response.success) throw Error("Check Cloudflare access.");
   return response.results;
 }
+if(target==="production"){
+  const failed=query("SELECT reservation_id,phase FROM rental_mail JOIN studio_reservations ON id=reservation_id WHERE phase=status AND attempts>=5 AND sent_at IS NULL AND due IS NULL ORDER BY created_at DESC LIMIT 20");
+  for(const item of failed) console.warn("Check Gmail Sent before following up manually:",item.reservation_id,item.phase);
+}
 const rows=query("SELECT id,day,start_minute,duration,amount_cents,notified_at FROM studio_reservations WHERE status='pending' ORDER BY day,start_minute LIMIT 100");
 console.log(database,rows.length,"pending");
 for(const [i,r] of rows.entries()){
@@ -37,7 +41,7 @@ if(rows.length){
       const status=answer===expected?"confirmed":answer==="CANCEL UNPAID"?"cancelled":null;
       if(status){
         const changed=query("UPDATE studio_reservations SET status='"+status+"' WHERE status='pending' AND id='"+r.id+"' AND amount_cents="+r.amount_cents+" RETURNING id,status,json_extract(request_json,'$.email') AS email");
-        console.log(changed.length?"Saved "+status+". Email the renter at "+changed[0].email:"Nothing changed. Check the current reservation.");
+        console.log(changed.length?(target==="preview"?"Preview saved. No email sent.":status==="confirmed"?"Payment verified. Confirmation queued. Send arrival details separately to "+changed[0].email:"Unpaid hold cancelled."):"Nothing changed. Check the current reservation.");
       }
     }
   } finally {ui.close()}
