@@ -16,13 +16,17 @@ export async function deliverRental(env, http = fetch) {
     WHERE id=? AND status=? AND payment_method='majority'`).bind(id,phase).first();
   if (!row) return;
   const paid = phase === "confirmed";
+  if (paid && !env.RENTAL_ARRIVAL_ADDRESS?.trim()) {
+    console.error("Missing rental arrival configuration");
+    return;
+  }
   const amount = "$"+(row.amount_cents/100).toFixed(2)+" USD";
   const text = [
     paid ? "Your studio rental is confirmed. We verified your full payment of "+amount+"."
       : "Your studio time is on hold pending payment verification. Full payment upfront: "+amount+".",
     "Reservation: "+id,
     row.day+" · "+timeLabel(row.start_minute)+" – "+timeLabel(row.start_minute+row.duration)+" Pacific time · Oakland, California",
-    paid ? "We’ll send arrival details separately. Reply to this email with any questions."
+    paid ? "Studio address: "+env.RENTAL_ARRIVAL_ADDRESS.trim()+"\r\nPlease keep these arrival details private. Reply to this email with any questions."
       : "Already paid? Please don’t pay again. Wait for our confirmation email.\r\n\r\nOtherwise, send "+amount+" through MAJORITY only to Raheim Romario D. Include your reservation reference if possible.\r\nhttps://pay.majority.com/pay/raheimruls\r\n\r\nOpening the link or sending a transfer does not confirm your rental. We’ll email you after we verify receipt.",
     "Enhance Visual Studio\r\nPose. Click. Enhance"
   ].join("\r\n\r\n");

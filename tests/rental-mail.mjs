@@ -17,6 +17,8 @@ function statement(sql, args = []) {
 }
 import { deliverRental } from "../worker/rental-mail.mjs";
 const env={STUDIO_DB:{withSession:()=>({prepare:statement})},MAIL_CLIENT_ID:"mock",MAIL_REFRESH_TOKEN:"mock",INQUIRY_LIMITER:{limit:async()=>({success:true})}};
+const address="123 Example Road, Suite 42";
+env.RENTAL_ARRIVAL_ADDRESS=address;
 const sent=[];
 let fail=true;
 const http=async(url,opts)=>{
@@ -44,10 +46,17 @@ assert(!fail);
 sqlite.exec("UPDATE rental_mail SET due=0");
 await Promise.all([run(),run()]);
 assert.equal(sent.length,1);
+assert(!sent[0].includes(address));
 for(const value of [ref,"$125.00 USD","Raheim Romario D.","https://pay.majority.com/pay/raheimruls","Pacific"]) assert(sent[0].includes(value));
 sqlite.prepare("UPDATE studio_reservations SET status='confirmed' WHERE id=?").run(ref);
+delete env.RENTAL_ARRIVAL_ADDRESS;
+await run();
+assert.equal(sent.length,1);
+env.RENTAL_ARRIVAL_ADDRESS=address;
+sqlite.exec("UPDATE rental_mail SET due=0 WHERE phase='confirmed'");
 await run();
 await run();
+assert(sent[1].includes(address));
 assert.match(sent[1],/verified your full payment of \$125.00/);
 assert(!sent[1].includes("https:"));
 sqlite.prepare("UPDATE studio_reservations SET status='cancelled' WHERE id=?").run(add());

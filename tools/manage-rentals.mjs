@@ -41,7 +41,7 @@ if(rows.length){
       const status=answer===expected?"confirmed":answer==="CANCEL UNPAID"?"cancelled":null;
       if(status){
         const changed=query("UPDATE studio_reservations SET status='"+status+"' WHERE status='pending' AND id='"+r.id+"' AND amount_cents="+r.amount_cents+" RETURNING id,status,json_extract(request_json,'$.email') AS email");
-        console.log(changed.length?(target==="preview"?"Preview saved. No email sent.":status==="confirmed"?"Payment verified. Confirmation queued. Send arrival details separately to "+changed[0].email:"Unpaid hold cancelled."):"Nothing changed. Check the current reservation.");
+        console.log(changed.length?(target==="preview"?"Preview saved. No email sent.":status==="confirmed"?"Payment verified. Confirmation with private arrival details queued for "+changed[0].email:"Unpaid hold cancelled."):"Nothing changed. Check the current reservation.");
       }
     }
   } finally {ui.close()}
