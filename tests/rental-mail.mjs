@@ -62,3 +62,50 @@ assert(!sent[1].includes("https:"));
 sqlite.prepare("UPDATE studio_reservations SET status='cancelled' WHERE id=?").run(add());
 await run();
 assert.equal(sent.length,2);
+
+// Dashboard integration against SQLite and a simulated session service.
+import {rentalAdmin} from "../worker/rental-admin.mjs";
+const origin="https://www.enhancevisualstudio.com";
+const dashboard={STUDIO_DB:env.STUDIO_DB,ADMIN_AUTH:{fetch:async(url,{headers})=>Response.json({hosted:headers.cookie==="evsa=valid"})}};
+async function manage(body,expected=200,cookie="evsa=valid",source=origin){
+ const data=body&&JSON.stringify(body);
+ const response=await rentalAdmin(new Request(origin+"/api/gallery/admin/rentals",{
+ method:data?"POST":"GET",headers:{cookie,origin:source,"content-length":String(data?.length||0),"content-type":"application/json"},body:data
+ }),dashboard,{waitUntil(){}});
+ assert.equal(response.status,expected);
+ return response.json();
+}
+const hold=add(), confirm={id:hold,cents:12500,action:"confirm"};
+await manage(null,401,"");
+await manage(confirm,401,"evsa=expired");
+await manage(confirm,403,"evsa=valid","https://example.org");
+await manage({...confirm,cents:1},409);
+await manage({...confirm,action:"resend",sentAt:null},409);
+assert((await manage()).rows.some(r=>r.id===hold));
+await manage(confirm);
+await manage(confirm,409);
+await manage({...confirm,action:"cancel"},409);
+await manage({...confirm,action:"resend",sentAt:null},409);
+await run();
+assert(sent.at(-1).includes(address));
+sqlite.exec("UPDATE rental_mail SET sent_at=1 WHERE phase='confirmed'");
+const resend={...confirm,action:"resend",sentAt:1};
+await manage(resend);
+await manage(resend,409);
+await run();
+assert.equal(sent.length,4);
+const unpaid=add();
+sqlite.prepare("INSERT INTO studio_slots VALUES ('example','2027-02-01',600,?,NULL)").run(unpaid);
+await manage({...confirm,id:unpaid,action:"cancel"});
+assert.equal(sqlite.prepare("SELECT count(*) n FROM studio_slots").get().n,0);
+await manage({...confirm,id:unpaid},409);
+await run();
+assert.equal(sent.length,4);
+sqlite.prepare("UPDATE rental_mail SET attempts=5,sent_at=NULL,due=unixepoch()+120 WHERE reservation_id=? AND phase='confirmed'").run(hold);
+await manage({...resend,sentAt:null},409);
+sqlite.prepare("UPDATE rental_mail SET due=1 WHERE reservation_id=? AND phase='confirmed'").run(hold);
+await run();
+assert.equal(sent.length,4);
+await manage({...resend,sentAt:null});
+await run();
+assert.equal(sent.length,5);

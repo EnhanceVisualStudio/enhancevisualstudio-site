@@ -1,3 +1,4 @@
+import { rentalAdmin } from "./rental-admin.mjs";
 import { deliverRental } from "./rental-mail.mjs";
 import { confirmReceipt } from "./confirmations.mjs";
 import { photographyTimes, checkPhotoRequest } from "./photography.mjs";
@@ -151,6 +152,7 @@ export default {
   async scheduled(event, env) { await deliverRental(env); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/gallery/admin/rentals") return rentalAdmin(request,env,ctx);
     if (url.pathname === "/api/studio/photography") return photographyTimes(request,env);
     if (url.pathname.startsWith("/api/studio/")) {
       const response = await handleStudio(request, env);

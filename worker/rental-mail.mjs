@@ -2,13 +2,13 @@ import { sendReceipt } from "./confirmations.mjs";
 import { timeLabel } from "../assets/studio-schedule.mjs";
 
 // Claim one job per invocation. The lease also covers interrupted Workers.
-export async function deliverRental(env, http = fetch) {
+export async function deliverRental(env, http = fetch, target = null) {
   if (env.STUDIO_PREVIEW === "true" || !env.MAIL_REFRESH_TOKEN) return;
   const db = env.STUDIO_DB.withSession("first-primary");
   const job = await db.prepare(`UPDATE rental_mail SET attempts=attempts+1,
-    due=CASE WHEN attempts<4 THEN unixepoch()+300*(1<<attempts) END
-    WHERE rowid=(SELECT rowid FROM rental_mail WHERE due<=unixepoch() ORDER BY due LIMIT 1)
-    RETURNING reservation_id,phase,attempts`).first();
+    due=CASE WHEN attempts<4 THEN unixepoch()+300*(1<<attempts) ELSE unixepoch()+120 END
+    WHERE rowid=(SELECT rowid FROM rental_mail WHERE due<=unixepoch() AND attempts<5 AND (? IS NULL OR reservation_id=?) ORDER BY due LIMIT 1)
+    RETURNING reservation_id,phase,attempts`).bind(target,target).first();
   if (!job) return;
   const {reservation_id:id, phase, attempts} = job;
   const row = await db.prepare(`SELECT day,start_minute,duration,amount_cents,

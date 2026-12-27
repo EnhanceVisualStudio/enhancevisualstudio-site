@@ -20,7 +20,7 @@ function query(sql) {
   return response.results;
 }
 if(target==="production"){
-  const failed=query("SELECT reservation_id,phase FROM rental_mail JOIN studio_reservations ON id=reservation_id WHERE phase=status AND attempts>=5 AND sent_at IS NULL AND due IS NULL ORDER BY created_at DESC LIMIT 20");
+  const failed=query("SELECT reservation_id,phase FROM rental_mail JOIN studio_reservations ON id=reservation_id WHERE phase=status AND attempts>=5 AND sent_at IS NULL AND (due IS NULL OR due<=unixepoch()) ORDER BY created_at DESC LIMIT 20");
   for(const item of failed) console.warn("Check Gmail Sent before following up manually:",item.reservation_id,item.phase);
 }
 const rows=query("SELECT id,day,start_minute,duration,amount_cents,notified_at FROM studio_reservations WHERE status='pending' ORDER BY day,start_minute LIMIT 100");

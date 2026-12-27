@@ -79,3 +79,7 @@ crons = ["*/2 * * * *"]
 
 [env.preview.triggers]
 crons = []
+
+[[services]]
+binding = "ADMIN_AUTH"
+service = "evs-client-galleries"

@@ -41,7 +41,8 @@ export async function start() {
     return;
   }
   const a = state.albums.find((x) => x.share === location.hash.slice(1));
-  if (a || location.hash === "#new") await edit(a);
+  if (location.hash === "#rentals") await (await import("./rentals.mjs")).rentals(signout);
+  else if (a || location.hash === "#new") await edit(a);
   else {
     const { used, cap, reads = 0, writes = 0, maxA, maxB } = state;
     const room = state.drive ? (state.drive.available ?? 0) : cap;
@@ -49,7 +50,7 @@ export async function start() {
       room < 1.6e9 || Math.max(used / cap, reads / maxB, writes / maxA) >= 0.8;
     page(
       "Gallery manager",
-      `<div class="bar"><a href="#new" class="button">Create album +</a>${signout}</div>
+      `<div class="bar"><a href="#new" class="button">Create album +</a><a href="#rentals">Studio rentals</a>${signout}</div>
  <section class="usage"><strong>${alert ? "Approaching gallery limit · " : ""}${pretty(used)} reserved / ${pretty(cap)}</strong>
  <progress value="${used}" max="${cap}"></progress>
  <p>${pretty(Math.min(room, Math.max(0, cap - used)))} available to galleries · ${state.drive?.unavailable ? "Drive unavailable — uploads paused" : state.drive ? pretty(state.drive.free) + " free in Drive, including a 5 GB reserve" : "Local test storage"}</p>
