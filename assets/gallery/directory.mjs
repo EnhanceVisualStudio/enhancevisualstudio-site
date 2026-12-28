@@ -21,7 +21,7 @@ export async function directory() {
   page(
     "Client Galleries",
     `
- <p class="dir-intro">Choose a collection to explore. For private galleries, use the password from your photographer.</p>
+ <p class="dir-intro">Browse all published galleries. Public collections open directly. For private collections, enter the password from your photographer.</p>
  <div class="dir-tools">
  <label class="find-gallery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
  <input type="search" id="gallery-search" aria-label="Search galleries by name" placeholder="Search galleries by name" autocomplete="off"></label>

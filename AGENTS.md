@@ -9,8 +9,8 @@
 - Before any deployment, verify the active Git repository, current branch, deployment target, and environment variables. Stop if any project identity or target is ambiguous.
 
 - Authorize EVS Client Galleries with a private Google Drive folder, drive.file access only, an authenticated admin dashboard and server-side gallery permissions. Keep credentials and original photographs outside Git. Enforce an 8 GB maximum including previews and pending uploads. Use only free services without billing, automatic overages or payment details.
-- Preserve existing SmugMug galleries and links. Keep booking independent. Test privately with synthetic images and show a working preview before requesting explicit approval for production. Keep DNS changes subject to separate approval.
+- Use integrated EVS Client Galleries. List all published, unexpired galleries. Public galleries open directly. Require a password for private contents and expose only directory details and the designated cover before authentication. Keep booking independent. Test privately with synthetic images and show a working preview before requesting explicit approval for production. Keep DNS changes subject to separate approval.
 
-- The finalized text slogan is exactly "Pose. Click. Enhance" with no final period. Use it across website copy, metadata, marketing, and SmugMug customization. Preserve the supplied logo artwork and the black, gold, and metallic silver identity.
+- The finalized text slogan is exactly "Pose. Click. Enhance" with no final period. Use it across website copy, metadata and marketing. Preserve the supplied logo artwork and the black, gold, and metallic silver identity.
 
-- Use one compact shared header with the official logo centered above centered navigation, a pure black background, white links and gold accents. Preserve native mobile collapse and the original logo artwork. Use the exact centered bottom copyright: "©2026 Enhance Visual Studio - All Rights Reserved." Retain SmugMug platform and legal links.
+- Use one compact shared header with the official logo centered above centered navigation, a pure black background, white links and gold accents. Preserve native mobile collapse and the original logo artwork. Use the exact centered bottom copyright: "©2026 Enhance Visual Studio - All Rights Reserved."

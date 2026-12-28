@@ -100,8 +100,7 @@ Runtime changes at e755c28 passed the following checks on the branch alias:
   with working root-relative links. No inaccessible gallery links are exposed.
 
 A website success means Cloudflare accepted the studio notification. Dates
-remain subject to studio approval and the existing retainer policy. This flow
-sends no automatic customer email and does not reserve a date. Check Inbox and
+remain subject to studio approval and the existing retainer policy. A customer receipt does not reserve a date. Check Inbox and
 Spam during routine operation; mailbox classification remains provider-controlled.
 
 ## Production release — launched November 19, 2026
@@ -137,29 +136,11 @@ then resolve the issue. Restore Pages production bindings separately when needed
 keep preview intact and preserve the private Workers. Never apply a whole old
 project snapshot over unrelated current settings.
 
-The main website launches independently with GALLERY_URL unset and the Events
-email fallback. SmugMug remains an owner-only trial. Purchases, public gallery
-activation and custom gallery DNS remain deferred; no new paid service or DNS
-change is required for this release.
+Use [integrated Client Galleries](gallery/README.md) for delivery. Manage albums in /admin and browse published collections at /events.
 
 - [Pages branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
 - [Pages service bindings](https://developers.cloudflare.com/pages/functions/bindings/#service-bindings)
 - [Worker rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
-
-## SmugMug galleries
-
-The gallery platform is the EVS SmugMug Luna site. Setup, the native block
-layout, privacy presets, and Lightroom Classic workflow are in
-[smugmug/README.md](smugmug/README.md). The customization files default to the production main-site origin. The
-SmugMug trial remains private.
-The main Events page keeps GALLERY_URL unset while the SmugMug trial is private.
-Regenerating tools/build_site.py also updates the shared SmugMug snippets.
-Generate production links with the default `python3 -B tools/build_site.py`.
-For a deliberate preview-only pack, use
-`python3 -B tools/build_site.py --smugmug-site-origin https://codex-evs-redesign.enhancevisualstudio-site.pages.dev`.
-Apply the generated footer and update native SmugMug menu destinations there;
-generating these files alone updates the repository artifacts.
-The native gallery service is independent of the existing booking integration.
 
 ## December studio update
 
@@ -167,7 +148,7 @@ Run node tests/studio.cjs alongside the form tests with the same local server
 and Playwright settings. The Worker suite now covers 58 checks. The current
 Worker requires booking consent and accepts two optional reduced RGB previews
 which it rebuilds as PNG attachments. No separate upload store is used.
-The verified-recipient binding cannot send client acknowledgments.
+Customer receipts for inquiries and photography requests use Gmail separately from the studio notification binding.
 
 Edit ALBUMS in tools/build_site.py to group approved PHOTOS by shoot.
 COLLECTIONS is empty until an offer is approved. Add only active rows using

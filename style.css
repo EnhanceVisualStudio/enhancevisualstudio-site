@@ -328,8 +328,8 @@ h1 { font-size:clamp(2.7rem,7vw,6.2rem) }
 h2 { font-size:clamp(2rem,4.4vw,4.5rem) }
 h3 { font-size:clamp(1.55rem,2.4vw,2rem) }
 h2 em { font-style:italic }
-.hero h1 { font-size:clamp(2rem,4.4vw,5rem); white-space:normal; text-wrap:balance; letter-spacing:-.045em; }
-.hero h1 span {display:block; font-style:italic; font-size:1.35em}
+.hero h1 { font-size:min(4.6vw,4.5rem); white-space:nowrap; text-wrap:nowrap; overflow-wrap:normal; letter-spacing:-.045em; }
+.hero h1 span {display:inline; font-style:italic; font-size:1.12em; padding-inline-end:.08em}
 .hero-shade {background:linear-gradient(90deg,#000 35%,transparent 62%)}
 .hero { background:#000 }
 .lead {max-width:60ch;margin-block:1.4rem;color:#ddd}
@@ -361,7 +361,8 @@ summary {cursor:pointer;color:var(--gold-light)}
 }
 @media(max-width:760px){
  .hero-shade {background:linear-gradient(0deg,#000 0%,#0009 33%,transparent 67%)}
- .hero h1 span {display:inline;font-size:inherit}
+ .hero h1 {font-size:min(8.5vw,2.6rem)}
+ .hero h1 span {font-size:inherit}
  .sequence {grid-template-columns:1fr}
  .spread {gap:.75rem}
 }

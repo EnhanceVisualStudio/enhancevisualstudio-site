@@ -1,12 +1,10 @@
 """Generate the static pages and browser/Worker booking catalog from shared content."""
-import argparse
 import json
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://www.enhancevisualstudio.com"
-PREVIEW_ORIGIN = "https://codex-evs-redesign.enhancevisualstudio-site.pages.dev"
 EMAIL = "hello@enhancevisualstudio.com"
 SLOGAN = "Pose. Click. Enhance"
 COPYRIGHT = "©2026 Enhance Visual Studio - All Rights Reserved."
@@ -67,10 +65,10 @@ PACKAGE_SERVICES = {
     "editorial": ["creative-campaign"],
 }
 POLICIES = [
-    ("Retainers", "A non-refundable retainer is required to secure all bookings."),
+    ("Retainers", "A non-refundable retainer is required to secure a photography session."),
     ("Late Arrivals", "Clients arriving more than 15 minutes late may receive a shortened session. Arrivals exceeding 30 minutes will be cancelled and your retainer will be forfeited."),
     ("Rescheduling", "Sessions may be rescheduled once with at least 48 hours notice."),
-    ("Image Delivery", "Final edited images are delivered through a private online gallery."),
+    ("Image Delivery", "We deliver final edited session images through a password-protected gallery. Its cover, name, date and photo count appear in Client Galleries. Public collections open directly."),
     ("Turnaround Time", "Final edited galleries are typically delivered within 7–14 business days depending on session type. Express delivery options are also available for a fee."),
     ("RAW Files", "RAW/unedited files are not included or delivered."),
     ("Creative Direction", "Enhance Visual Studio maintains all ownership rights and creative discretion regarding posing, editing style, lighting, and final image selection to preserve brand quality and artistic consistency."),
@@ -134,7 +132,6 @@ def page(path, title, description, content, *, noindex=False):
     if path in ("events.html","admin.html"):
         rental_assets = '<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="assets/gallery/gallery.css"><script type="module" src="assets/gallery/app.mjs"></script>'
     link_prefix = "/" if path == "404.html" else ""
-    gallery_slogan = SLOGAN + "." if path in ("events.html", "admin.html") else SLOGAN
     robots = '\n  <meta name="robots" content="noindex, follow">' if noindex else ""
     canonical = SITE + ("/" if path == "index.html" else "/" + Path(path).stem)
     current = ' aria-current="page"'
@@ -206,7 +203,7 @@ def page(path, title, description, content, *, noindex=False):
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <div class="footer-line footer-brand"><p class="footer-name">Enhance Visual Studio</p><p>{gallery_slogan}</p></div>
+      <div class="footer-line footer-brand"><p class="footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p></div>
       <div class="footer-line footer-contact">
         <p>{footer_icon("location")}Oakland, California</p>
         <a href="mailto:{EMAIL}">{footer_icon("mail")}{EMAIL}</a>
@@ -288,7 +285,7 @@ def home():
       <div class="sequence">
         <article><p class="eyebrow">01 / Choose Your Enhancement</p><p>Compare looks, shooting time and finished photographs.</p></article>
         <article><p class="eyebrow">02 / Plan Your Session</p><p>Share your dates, wardrobe ideas and setting.</p></article>
-        <article><p class="eyebrow">03 / {SLOGAN}</p><p>Follow our posing cues, then revisit your edited images in a private gallery.</p></article>
+        <article><p class="eyebrow">03 / {SLOGAN}</p><p>Follow our posing cues, then revisit your edited images in Client Galleries.</p></article>
       </div>
       <div class="section-heading"><h2>Selected <em>work.</em></h2><a class="text-link" href="portfolio.html">Full portfolio ↗</a></div>
       <div class="spread"><a href="portfolio.html?category=editorial">{photo(8,"60vw")}</a><a href="portfolio.html?category=portraits">{photo(6,"30vw")}</a></div>
@@ -303,9 +300,9 @@ def home():
       <div class="event-copy">
         <p class="eyebrow">Events &amp; celebrations</p>
         <h2>Find your <em>photographs.</em></h2>
-        <p>Looking for photographs from an event? Visit the event gallery page or ask the studio for your private gallery link.</p>
+        <p>Search Client Galleries by event name. Open a public gallery directly or enter your password to view a private collection.</p>
         <div class="actions">
-          <a class="button" href="events.html">Event galleries</a>
+          <a class="button" href="events.html">Client Galleries</a>
           <a class="text-link" href="book.html?service=events&amp;package=custom">Book a photographer</a>
         </div>
       </div>
@@ -613,10 +610,11 @@ def studio_rental():
 def inquiry(booking):
     title = "Book a session." if booking else "Contact the studio."
     description = ("Choose a photography service, share your preferred dates, and ask about availability."
-                   if booking else "Ask about photography sessions, coverage, or availability.")
+                   if booking else "Ask about photography sessions, coverage or studio rentals.")
     extra = f'''<p>Dates remain tentative until the studio confirms availability and receives the required retainer.</p>
       <p><a class="text-link" href="policies.html">Booking policies <span aria-hidden="true">↗</span></a></p>''' if booking else '''
       <p>Based in Oakland, California.</p>
+      <p>A rental inquiry does not hold a time. To reserve the space, <a href="studio-rental.html">check studio availability</a>.</p>
       <p><a class="text-link" href="book.html">Start a booking request <span aria-hidden="true">↗</span></a></p>'''
     return intro("Project requests" if booking else "Get in touch", title, description) + f'''
     <section class="section"><div class="wrap inquiry-grid">
@@ -628,37 +626,7 @@ def inquiry(booking):
     </div></section>'''
 
 
-def build_smugmug_customization(site_origin=SITE):
-    if site_origin not in (PREVIEW_ORIGIN, SITE):
-        raise ValueError("Use the EVS preview or production origin for SmugMug links.")
-    folder = ROOT / "smugmug"
-    folder.mkdir(exist_ok=True)
-    nav = []
-    for url, label in NAV:
-        if url == "studio-rental.html":
-            continue
-        target = site_origin + ("/" if url == "index.html" else "/" + Path(url).stem)
-        nav.append(f'<a href="{target}">{label}</a>')
-    nav.append(f'<a class="evs-button" href="{site_origin}/book">Book a Session</a>')
-    navigation = '<nav class="evs-gallery-nav" aria-label="Primary">' + "".join(nav) + "</nav>\n"
-    footer = f"""<footer class="evs-gallery-footer">
-  <div><p class="evs-footer-name">Enhance Visual Studio</p><p>{SLOGAN}</p><p>Oakland, California</p></div>
-  <div><a href="mailto:{EMAIL}">{EMAIL}</a></div>
-  <nav aria-label="Social media">{"".join(f'<a href="{url}">{name}</a>' for name, url in SOCIALS)}</nav>
-  <p><a href="{site_origin}/">Main website</a> · <a href="{site_origin}/book">Book a Photographer</a> · <a href="{site_origin}/policies">Booking policies</a></p>
-  <p class="evs-copyright">{COPYRIGHT}</p>
-</footer>\n"""
-    intro = f"""<section class="evs-gallery-intro">
-  <p class="evs-eyebrow">Enhance Visual Studio · Oakland, California</p>
-  <h1>Event <span>galleries.</span></h1>
-  <p>{SLOGAN}</p>
-</section>\n"""
-    for name, content in (("navigation.html", navigation), ("home-intro.html", intro), ("footer.html", footer)):
-        (folder / name).write_text(content, encoding="utf-8")
-
-
-def build(smugmug_site_origin=SITE):
-    build_smugmug_customization(smugmug_site_origin)
+def build():
     page("404.html", "Page Not Found", "Find your way back to Enhance Visual Studio photography.",
          intro("404", "Page not found.", "The page you’re looking for is unavailable. Explore our photography or contact the studio.") +
          cta("Find your next session.", "Browse our work or tell us what you’d like photographed.", "/index.html", "Return home"),
@@ -689,7 +657,7 @@ def build(smugmug_site_origin=SITE):
     page("packages.html", "Photography Packages & Pricing", "Compare Essential, Signature and Creative Campaign photography packages from Enhance Visual Studio.", packages())
     page("book.html", "Book a Photography Session", "Request a photography session in Oakland, California or a custom quote from Enhance Visual Studio.", inquiry(True))
     page("studio-rental.html", "Photo Studio Rental in Oakland, California", "Rent Enhance Visual Studio in Oakland, California for $50 per hour with a two-hour minimum. Choose studio time and pay in full through MAJORITY.", studio_rental())
-    page("contact.html", "Contact", "Contact Enhance Visual Studio for photography and session inquiries in Oakland, California.", inquiry(False))
+    page("contact.html", "Contact", "Contact Enhance Visual Studio for photography and studio rental inquiries in Oakland, California.", inquiry(False))
     policy_cards = "".join(f'<article class="service-card"><h2>{name}</h2><p>{copy}</p></article>' for name, copy in POLICIES)
     page("policies.html", "Booking Policies", "Read Enhance Visual Studio’s photography booking and delivery policies.",
          intro("Photography sessions", "Terms of Booking.", "Review retainers, scheduling, delivery and creative direction before reserving your session.") +
@@ -710,16 +678,24 @@ def build(smugmug_site_origin=SITE):
     )
     extra = ["collective", "seasonal", "privacy", "faq", "studio-rental"]
     page("seasonal.html","Seasonal Photography","Check our Oakland studio calendar for limited sessions.",intro("Oakland, California","Studio calendar.","Explore limited photography sessions as dates become available.") + seasonal())
-    page("privacy.html","Privacy Policy","How studio requests, rental reservations, and private galleries work.",intro("Privacy Policy","Your inquiry.","The studio receives your form details and optional image previews by email through Cloudflare to respond to your request. For photography bookings, the private studio dashboard stores your name, email, session preferences, location and scheduling status in Cloudflare. We use Gmail for booking updates and Google Calendar to check availability and manage session times by reference number. Studio rental reservations also store your contact details, shoot notes, selected time, amount and reservation status in the studio’s Cloudflare booking database. Payments are made through MAJORITY. Do not enter card or bank account details in our forms. The site uses network information to limit spam. Only share links you have permission to share.") + """
+    page("privacy.html","Privacy Policy","How we handle inquiries, reservations and client galleries.",intro("Privacy Policy","Your inquiry.","The studio receives your form details and optional image previews by email through Cloudflare to respond to your request. For photography bookings, the private studio dashboard stores your name, email, session preferences, location and scheduling status in Cloudflare. We use Gmail for inquiry receipts, photography booking updates, rental payment instructions and confirmations. We use Google Calendar to check availability and manage session times by reference number. Studio rental reservations also store your contact details, shoot notes, selected time, amount and reservation status in the studio’s Cloudflare booking database. Studio rental payments are made through MAJORITY. Do not enter card or bank account details in our forms. The site uses network information to limit spam. Your browser requests website fonts from Google Fonts. Only share links you have permission to share.") + """
     <section class="section"><div class="wrap">
       <h2>Client galleries</h2>
       <p>Enhance Visual Studio stores original photographs, previews and thumbnails in a private Google Drive folder. Only the studio connects a Google account. The gallery uses Google Drive access to store, organize, display, deliver and delete files created with or explicitly opened in the app. Clients do not need a Google account.</p>
       <p>Cloudflare processes requests and stores album details, file references, password hashes, and visit and download counts. We use cookies to manage access, network information to limit repeated attempts and browser storage to remember your favorites on this device.</p>
-      <p>Every published gallery displays its name, event date, photo count, access status and cover photograph in the directory. Private galleries require a password to view the remaining photographs or download files. Keep links and passwords private. Original downloads may include location metadata. Expiration ends online access without deleting stored files or copies already downloaded.</p>
+      <p>Every published, unexpired gallery displays its name, event date, photo count, access status and cover photograph in the directory. Public galleries open directly. Private galleries require a password to view photographs beyond the cover. Downloads are available only when enabled by the studio. Keep links and passwords private. Original downloads may include location metadata. Expiration ends online access without deleting stored files or copies already downloaded.</p>
       <p>We do not sell Google user data or use it for advertising. Our use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements. The studio can revoke access through Google Account permissions. Revoking access does not delete stored photographs.</p>
-    </div></section>""" + cta("Your information","Contact the studio to request access, corrections or deletion, or for help with your existing SmugMug gallery.","contact.html","Contact the studio"))
-    questions = [("Is my date reserved?", "A request starts a conversation. The studio must confirm availability and receive your non-refundable retainer."),("What if my plans change?",POLICIES[2][1]),("When will I see my photographs?",POLICIES[4][1]),("Can I request RAW files?",POLICIES[5][1]),("Where is my gallery?","Use your private delivery link or request it through Client Galleries.")]
-    page("faq.html","Photography FAQs","Booking, scheduling and gallery questions.",intro("Studio guide","Frequently asked questions.","From the first inquiry to your private gallery.") + '<section class="wrap section">' + "".join(f'<details class="answer"><summary>{q}</summary><p>{a}</p></details>' for q,a in questions) + '</section>' + cta("Review the details","Read our scheduling, creative direction and delivery terms.","policies.html","Terms of Booking"))
+    </div></section>""" + cta("Your information","Contact the studio to request access, corrections or deletion, or for help accessing your client gallery.","contact.html","Contact the studio"))
+    questions = [
+        ("Does a photography request reserve my date?", "No. The studio must confirm availability and receive your non-refundable retainer."),
+        ("How do I reserve the studio without a photographer?", 'Choose a time on <a href="studio-rental.html">Rent the Studio</a>. Space rental is $50 per hour with a two-hour minimum. Pay the full amount upfront through MAJORITY using your reservation reference. Your time is held pending payment verification. Opening the payment link does not confirm your reservation.'),
+        ("What if my photography plans change?", POLICIES[2][1]),
+        ("When will I see my photographs?", POLICIES[4][1]),
+        ("Can I request RAW files?", POLICIES[5][1]),
+        ("Where is my gallery?", 'Search <a href="events.html">Client Galleries</a> by name. All published galleries appear until they expire or are unpublished. Public galleries open directly. For private galleries, enter the password from your photographer.'),
+        ("Can I download photographs?", "When downloads are enabled, you can save individual photographs, a selection or the entire gallery. Large collections may download in several ZIP files."),
+    ]
+    page("faq.html","Photography FAQs","Booking, scheduling and gallery questions.",intro("Studio guide","Frequently asked questions.","From your first inquiry to viewing your photographs.") + '<section class="wrap section">' + "".join(f'<details class="answer"><summary>{q}</summary><p>{a}</p></details>' for q,a in questions) + '</section>' + cta("Review the details","Read our scheduling, creative direction and delivery terms.","policies.html","Terms of Booking"))
     page("collective.html","Enhance Creative Collective","Apply to collaborate on photography projects in Oakland, California.",intro("Oakland, California","Enhance Creative Collective","Models, makeup artists, hair and fashion stylists, designers, creative directors, photographers and content creators are welcome to share a concept.") + '<section class="section wrap inquiry-grid"><aside><h2>Pitch a shoot.</h2><p>Tell us what you bring to the set and who you’d like to work with. Applying does not guarantee a collaboration, compensation or representation.</p></aside><div>' + request_form(False, True) + '</div></section>')
     for entries in SERVICES.values():
         for slug,name,copy in entries:
@@ -737,12 +713,4 @@ def build(smugmug_site_origin=SITE):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--smugmug-site-origin",
-        choices=(PREVIEW_ORIGIN, SITE),
-        default=SITE,
-        help="Main website origin used in SmugMug snippets. Defaults to the production website.",
-    )
-    args = parser.parse_args()
-    build(smugmug_site_origin=args.smugmug_site_origin)
+    build()

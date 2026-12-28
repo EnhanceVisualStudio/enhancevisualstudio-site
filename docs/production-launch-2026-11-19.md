@@ -39,16 +39,6 @@ notification destination and secure sender secret. Preview retains its own
 Worker, namespace 49127532 and exact branch origin. There is no customer
 auto-email or automatic date reservation.
 
-## SmugMug remains private
-
-The existing Luna design was updated only for production link destinations:
-global logo, native menu, shared footer and homepage booking CTA. Homepage,
-Public Events / 2026 and the private publishing-check gallery were verified
-with one shared logo/menu, matching footer and intact native legal controls.
-Signed-out SmugMug access still returns the private-trial 404. The main site
-has GALLERY_URL unset and exposes no inaccessible gallery links. Subscription
-purchase, public gallery activation and gallery DNS remain postponed.
-
 ## Rollback and restoration
 
 The prelaunch checkpoint remains d12d0571431389b8851abc7db84249f6ee759392,
