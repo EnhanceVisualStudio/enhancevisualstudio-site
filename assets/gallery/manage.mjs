@@ -89,7 +89,13 @@ async function edit(a) {
  ${input("event", "Event date", "date", a?.event)}
  <label class="wide">Description<textarea maxlength="1500" name="description">${esc(a?.description)}</textarea></label>
  <label>Gallery access<select name="visibility">${["private", "public"].map((v) => "<option " + ((a?.visibility === "unlisted" ? (a.locked ? "private" : "public") : a?.visibility) === v ? "selected" : "") + ">" + v + "</option>").join("")}</select></label>
- ${input("expires", "Expires · device local time", "datetime-local", expires)}
+ <div>
+ <label>Gallery expiration<select id="expiry-mode">
+ <option value="never">No expiration</option>
+ <option value="scheduled" ${expires ? "selected" : ""}>Set an expiration date</option>
+ </select></label>
+ <div id="expiry-date">${input("expires", "Expires · device local time", "datetime-local", expires)}</div>
+ </div>
  ${input("pass", a?.locked ? "New password · blank keeps existing" : "Password · required for private sharing", "password", "", 'minlength="12" maxlength="150" autocomplete="new-password"')}
  ${a?.locked ? check("clear", "Remove password", false) : ""}
  ${check("downloads", "Allow original downloads", a?.downloads ?? true)}
@@ -110,6 +116,16 @@ async function edit(a) {
  <div class="manage-grid"></div><button id="more">Show more</button>`
  }`,
   );
+  const mode = $("#expiry-mode");
+  const dateField = $("#expiry-date input");
+  function syncExpiry() {
+    const scheduled = mode.value === "scheduled";
+    $("#expiry-date").hidden = !scheduled;
+    dateField.disabled = !scheduled;
+    dateField.required = scheduled;
+  }
+  mode.onchange = syncExpiry;
+  syncExpiry();
   $("#settings").onsubmit = safe(async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));
@@ -135,7 +151,12 @@ async function edit(a) {
     const saved = await call("save", {
       ...d,
       id: a?.id,
-      expires: d.expires ? Date.parse(d.expires) / 1000 : 0,
+      expires:
+        mode.value === "never"
+          ? 0
+          : d.expires === expires
+            ? a.expires
+            : Date.parse(d.expires) / 1000,
     });
     if (!a) {
       const s = await call("list");

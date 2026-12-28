@@ -29,12 +29,30 @@ const origin = "http://127.0.0.1:8792",
     await p.fill("#login input", fs.readFileSync(dir + "/admin.txt", "utf8"));
     await p.click("#login button");
     await p.click('a[href="#new"]');
+    assert.equal(await p.inputValue("#expiry-mode"), "never");
+    assert(await p.isHidden("[name=expires]"));
+    await p.selectOption("#expiry-mode", "scheduled");
+    assert(
+      await p
+        .locator("[name=expires]")
+        .evaluate((el) => el.validity.valueMissing),
+    );
+    await p.fill("[name=expires]", "2035-10-12T16:30");
     await p.fill("[name=title]", "Gallery QA " + count);
     await p.fill("[name=event]", "2026-08-11");
     await p.fill("[name=pass]", pass);
     await p.check("[name=watermark]");
     await p.click("#settings button");
     await p.waitForSelector("#files");
+    assert.equal(await p.inputValue("#expiry-mode"), "scheduled");
+    assert.equal(await p.inputValue("[name=expires]"), "2035-10-12T16:30");
+    await p.selectOption("#expiry-mode", "never");
+    await p.click("#settings button");
+    await p.getByText("Settings saved.", { exact: true }).waitFor();
+    await p.reload();
+    await p.waitForSelector("#files");
+    assert.equal(await p.inputValue("#expiry-mode"), "never");
+    assert(await p.isHidden("[name=expires]"));
     const share = p.url().split("#")[1],
       url = origin + "/events#" + share;
     const req = async (path) => g.request.get(origin + "/api/gallery/" + path);
