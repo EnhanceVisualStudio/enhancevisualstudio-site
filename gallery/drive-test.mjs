@@ -12,7 +12,8 @@ const db = {
     }),
   }),
 };
-let usage = 2_030_000_000,
+let limit = 15e9,
+  usage = 2_030_000_000,
   shared = false,
   denied = false,
   body = null,
@@ -35,7 +36,7 @@ const store = drive(test, db, async (url, opts) => {
   assert.equal(opts.headers.Authorization, "Bearer mock");
   if (denied) return new Response(null, { status: 429 });
   if (u.pathname.endsWith("/about"))
-    return Response.json({ storageQuota: { limit: 15e9, usage } });
+    return Response.json({ storageQuota: { limit, usage } });
   if (u.pathname.endsWith(folder))
     return Response.json({
       mimeType: "application/vnd.google-apps.folder",
@@ -78,6 +79,15 @@ const data = new Uint8Array([255, 216, 255, 1, 2, 255, 217]),
   name = "sample/original",
   put = () => store.put(name, data, { size: data.length });
 assert.equal((await store.quota()).available, 7_970_000_000);
+limit = 15 * 1024 ** 3;
+usage = 2_176_117_846;
+const quota = await store.quota();
+assert.equal(quota.free, 13_930_009_514);
+assert.equal(quota.reserve, 5_000_000_000);
+assert.equal(Math.min(8e9, quota.available), 8e9);
+usage = limit - 5e9 + 1;
+assert.equal((await store.quota()).available, 0);
+limit = 15e9;
 usage = 10e9;
 await assert.rejects(put, (e) => e.status === 409);
 usage = 2e9;

@@ -75,7 +75,8 @@ export function drive(env, db, http = fetch) {
         Number.isSafeInteger(used) &&
         used >= 0,
     );
-    const free = Math.max(0, Math.min(size, 15_000_000_000) - used);
+    // Drive reports the account quota in bytes. The gallery cap is enforced separately.
+    const free = Math.max(0, size - used);
     return { free, reserve, available: Math.max(0, free - reserve) };
   }
   const lookup = async (name) =>
