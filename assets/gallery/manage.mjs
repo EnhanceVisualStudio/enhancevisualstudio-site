@@ -15,6 +15,7 @@ export async function start() {
     if (
       ![
         "127.0.0.1",
+        "localhost",
         "www.enhancevisualstudio.com",
         "evs-client-galleries-preview.bookenhancevisualstudio.workers.dev",
       ].includes(location.hostname) ||
@@ -33,6 +34,20 @@ export async function start() {
         ) +
         '<button class="button">Sign in</button></form>',
     );
+    if (window.PublicKeyCredential?.parseRequestOptionsFromJSON) {
+      $("#login").insertAdjacentHTML(
+        "afterend",
+        '<button id="passkey">Sign in with a passkey</button>',
+      );
+      $("#passkey").onclick = safe(async () => {
+        const { options, id } = await api("passkey", { begin: true });
+        const credential = await navigator.credentials.get({
+          publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
+        });
+        await api("passkey", { id, response: credential.toJSON() });
+        await start();
+      });
+    }
     $("#login").onsubmit = safe(async (e) => {
       e.preventDefault();
       await api("login", { code: $("#login input").value });
@@ -41,7 +56,8 @@ export async function start() {
     return;
   }
   const a = state.albums.find((x) => x.share === location.hash.slice(1));
-  if (location.hash === "#rentals")
+  if (location.hash === "#security") await security();
+  else if (location.hash === "#rentals")
     await (await import("./rentals.mjs")).rentals(signout);
   else if (location.hash === "#sessions")
     await (await import("./sessions.mjs")).sessions(signout);
@@ -53,7 +69,7 @@ export async function start() {
       room < 1.6e9 || Math.max(used / cap, reads / maxB, writes / maxA) >= 0.8;
     page(
       "Gallery manager",
-      `<div class="bar"><a href="#new" class="button">Create album +</a><a href="#sessions">Photography sessions</a><a href="#rentals">Studio rentals</a>${signout}</div>
+      `<div class="bar"><a href="#new" class="button">Create album +</a><a href="#sessions">Photography sessions</a><a href="#rentals">Studio rentals</a><a href="#security">Security</a>${signout}</div>
  <section class="usage"><strong>${alert ? "Approaching gallery limit · " : ""}${pretty(used)} reserved / ${pretty(cap)}</strong>
  <progress value="${used}" max="${cap}"></progress>
  <p>${pretty(Math.min(room, Math.max(0, cap - used)))} available to galleries · ${state.drive?.unavailable ? "Drive unavailable — uploads paused" : state.drive ? pretty(state.drive.free) + " free in Drive, including a 5 GB reserve" : "Local test storage"}</p>
@@ -67,6 +83,113 @@ export async function start() {
       location.href =
         state.local || state.hosted ? "/admin" : "/cdn-cgi/access/logout";
     });
+}
+async function security() {
+  const { registered, activity } = await call("security");
+  const action = registered ? "Remove passkey" : "Add passkey";
+  page(
+    "Security",
+    `<div class="bar"><a href="/admin">Back to dashboard</a>${signout}</div>
+    <section class="usage"><h2>Administrator passkey</h2>
+    <p>${registered ? "One passkey registered. Removing it also signs out other devices." : "Use a device passkey as an alternative to your admin key. Keep the admin key for recovery."}</p>
+    ${
+      registered || window.PublicKeyCredential?.parseCreationOptionsFromJSON
+        ? '<form id="key-settings">' +
+          input(
+            "code",
+            "Re-enter your admin key",
+            "password",
+            "",
+            "required autocomplete=current-password",
+          ) +
+          '<button class="button">' +
+          action +
+          "</button></form>"
+        : "<p>Use a current browser to enroll.</p>"
+    }</section>
+    <section class="usage"><h2>Recent security activity</h2>
+    <p>Up to 25 successful sign-ins and passkey changes, in your device’s local time.</p>
+    <ul>${activity.map((item) => "<li>" + esc(new Date(item.time * 1000).toLocaleString()) + " · " + esc(item.action) + "</li>").join("")}</ul></section>`,
+  );
+  if (location.hostname === "www.enhancevisualstudio.com") {
+    const panel = document.createElement("section");
+    panel.className = "usage";
+    panel.innerHTML =
+      '<h2>Booking checks</h2><p role="status">Checking both calendars and recent outgoing updates…</p>';
+    $("#evg-body").append(panel);
+    checkBookings(panel.querySelector("p"));
+  }
+  const form = $("#key-settings");
+  if (form)
+    form.onsubmit = safe(async (e) => {
+      e.preventDefault();
+      const code = form.elements.code.value;
+      form.reset();
+      if (registered) {
+        if (
+          !confirm(
+            "Remove the passkey and sign out other devices? Keep your admin key to sign back in.",
+          )
+        )
+          return;
+        await call("remove-passkey", { code });
+      } else {
+        const { options, id } = await call("register", { begin: true, code });
+        const credential = await navigator.credentials.create({
+          publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options),
+        });
+        await call("register", { id, response: credential.toJSON() });
+      }
+      await start();
+    });
+}
+async function checkBookings(output) {
+  try {
+    const { addDays, pacificDate } = await import("../studio-schedule.mjs");
+    const day = addDays(pacificDate(), 2);
+    const issues = [];
+    for (const route of [
+      "availability?duration=120",
+      "photography?package=essential",
+    ]) {
+      const r = await fetch("/api/studio/" + route + "&date=" + day, {
+        cache: "no-store",
+      });
+      if (!r.ok || !Array.isArray((await r.json()).starts))
+        issues.push(route.split("?")[0] + " calendar unavailable");
+    }
+    let pending = 0,
+      failed = 0,
+      total = 0;
+    for (const route of [
+      "sessions?status=confirmed",
+      "sessions?status=cancelled",
+      "rentals?status=confirmed",
+      "rentals?status=pending",
+    ]) {
+      const { rows } = await call(route);
+      for (const row of rows) {
+        if (route.startsWith("sessions") && !row.revision) continue;
+        total++;
+        if (row.sent || row.sent_at) continue;
+        if (row.attempts >= 5 && (!row.due || row.due * 1000 <= Date.now()))
+          failed++;
+        else pending++;
+      }
+    }
+    output.textContent =
+      (issues.length ? issues.join(", ") : "Both availability checks passed") +
+      ". Recent updates checked: " +
+      total +
+      ". Unsent or pending: " +
+      pending +
+      ". Review needed: " +
+      failed +
+      ". Checks up to 20 records per status. Sending status does not confirm inbox delivery.";
+  } catch {
+    output.textContent =
+      "Check incomplete. Review Photography sessions and Studio rentals directly.";
+  }
 }
 async function edit(a) {
   const route = "?a=" + a?.share;

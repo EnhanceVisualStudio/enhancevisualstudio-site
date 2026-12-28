@@ -1,3 +1,4 @@
+import { security } from "./security.mjs";
 import { drive } from "./drive.mjs";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 const utf = new TextEncoder(),
@@ -53,7 +54,8 @@ async function run(req, e) {
   const url = new URL(req.url),
     path = url.pathname.slice("/api/gallery/".length),
     q = url.searchParams;
-  const local = e.LOCAL === "yes" && url.hostname === "127.0.0.1";
+  const local =
+    e.LOCAL === "yes" && ["127.0.0.1", "localhost"].includes(url.hostname);
   check(
     e.ORIGIN === url.origin && e.SESSION_KEY?.length >= 32,
     "Gallery configuration unavailable",
@@ -147,7 +149,19 @@ async function run(req, e) {
       "https://evs-client-galleries-preview.bookenhancevisualstudio.workers.dev",
       "https://www.enhancevisualstudio.com",
     ].includes(url.origin) && /^[a-f0-9]{64}$/.test(e.ADMIN_HASH || "");
-  if ((local || hosted) && path === "login" && post) {
+  async function record(action) {
+    await db.batch([
+      sql(
+        "INSERT INTO studio_activity(time,action) VALUES(?,?)",
+        now(),
+        action,
+      ),
+      sql(
+        "DELETE FROM studio_activity WHERE seq <= (SELECT max(seq)-25 FROM studio_activity)",
+      ),
+    ]);
+  }
+  async function requireKey() {
     await limit("login:" + ip);
     if (hosted) {
       check(typeof data.code === "string" && /^[a-f0-9]{64}$/.test(data.code));
@@ -160,6 +174,13 @@ async function run(req, e) {
       );
     } else check(data.code === e.LOCAL_CODE);
     await sql("DELETE FROM attempts WHERE key=?", "login:" + ip).run();
+  }
+  if ((local || hosted) && path === "login" && post) {
+    await requireKey();
+    return openSession("Admin key sign-in");
+  }
+  async function openSession(action) {
+    await record(action);
     if (hosted) {
       const id = uid();
       await sql("DELETE FROM admin_sessions WHERE expires<=?", now()).run();
@@ -195,6 +216,32 @@ async function run(req, e) {
   const staff = path.startsWith("admin/");
   if (staff)
     check(await authenticated(), "Administrator sign-in required", 401);
+  if (
+    (local || hosted) &&
+    [
+      "passkey",
+      "admin/security",
+      "admin/register",
+      "admin/remove-passkey",
+    ].includes(path)
+  )
+    return security({
+      path,
+      data,
+      post,
+      sql,
+      one,
+      all,
+      check,
+      now,
+      url,
+      limit,
+      ip,
+      requireKey,
+      openSession,
+      record,
+      sid: sid?.[1] || "local",
+    });
   const store = local && !e.DRIVE_FOLDER ? e.BUCKET : drive(e, db);
   const cap = Math.min(8000000000, Number(e.MAX_BYTES || 8000000000)),
     maxA = Number(e.WRITE_LIMIT || 500000),

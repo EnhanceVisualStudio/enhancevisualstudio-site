@@ -5,6 +5,8 @@ const files = [
   "admin.html",
   "events.html",
   "style.css",
+  "assets/fonts/manrope-latin.woff2",
+  "assets/fonts/Manrope-OFL.txt",
   "script.js",
   "assets/booking-catalog.mjs",
   "assets/evs-icon.png",

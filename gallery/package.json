@@ -7,6 +7,7 @@
     "test": "node test.cjs && node permissions.mjs"
   },
   "dependencies": {
+    "@simplewebauthn/server": "13.3.3",
     "fflate": "^0.8.4",
     "jose": "^6.3.1",
     "qrcode-generator": "^2.0.4"

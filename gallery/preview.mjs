@@ -16,7 +16,7 @@ function secret(file) {
   return fs.readFileSync(p, "utf8").trim();
 }
 const port = Number(process.env.PORT || 8791),
-  host = "127.0.0.1",
+  host = process.env.EVS_LOCALHOST ? "localhost" : "127.0.0.1",
   origin = "http://" + host + ":" + port;
 // Keep the remote integration preview separate from existing offline albums.
 const remote = process.env.EVS_USE_DRIVE === "yes";
@@ -49,8 +49,9 @@ const mf = new Miniflare({
   },
 });
 const db = await mf.getD1Database("DB");
-for (const stmt of fs.readFileSync("schema.sql", "utf8").split(";"))
-  if (stmt.trim()) await db.prepare(stmt).run();
+for (const file of ["schema.sql", "security.sql"])
+  for (const stmt of fs.readFileSync(file, "utf8").split(";"))
+    if (stmt.trim()) await db.prepare(stmt).run();
 const root = path.resolve("..");
 const types = {
   ".css": "text/css",
@@ -104,4 +105,6 @@ createServer(async (req, res) => {
     res.writeHead(404);
     res.end();
   }
-}).listen(port, host, () => console.log("EVS preview " + origin + "/admin"));
+}).listen(port, "127.0.0.1", () =>
+  console.log("EVS preview " + origin + "/admin"),
+);

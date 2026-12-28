@@ -40,3 +40,13 @@ See https://developers.google.com/workspace/drive/api/guides/quotas and https://
 The isolated evs-client-galleries-preview Worker serves /admin and /events with hosted.mjs. Run node stage-preview.mjs from gallery before a preview update. Check the ignored local Wrangler config for the exact preview account, database, HTTPS origin, 8 GB cap, ASSETS binding and run_worker_first. Never upload the checkout as assets. Keep LOCAL unset. The preview uses ADMIN_HASH (SHA-256 of a randomly generated 256-bit key, never a human password) and a separate random SESSION_KEY in Worker secrets. Rotate both to revoke existing sessions. The login API is rate limited. The auth exception is bound to the exact preview origin. Production uses a different administrator key, session secret and D1 database. Do not run two Drive writers simultaneously.
 
 Keep the local Drive writer stopped while the hosted database tracks usage. Use synthetic samples only. All live, unexpired galleries list the title, date, count and current cover thumbnail. Save a draft, upload, choose the cover, set the event date and select private with a password or public without one. Publish only with permission to show the cover publicly. Uncheck Publish to hide a collection while preserving its link. Leave client drafts private and unpublished. Do not copy the preview key or database to production.
+
+## Security and recovery
+
+Apply security.sql to the gallery D1 database before deploying api.mjs. This additive migration creates the one-owner public credential, single-use challenges and the last 25 successful sign-in or passkey changes. Do not store biometric data or private keys. The guest gallery password flow is independent.
+
+Open /admin#security after signing in. Use a current browser, re-enter the admin key and choose Add passkey. Keep the original key privately for recovery. Remove the passkey here before replacing it. Removal signs out other production sessions. Delete obsolete entries in your device password manager separately. The booking check runs when this view opens and checks recent outgoing update states, not recipient inbox placement.
+
+For local virtual-authenticator testing start preview.mjs with EVS_LOCALHOST=yes, PORT=8796 and a dedicated EVS_PREVIEW_DIR. Run node security-test.cjs in a second terminal with matching settings and Playwright configured. Use synthetic data only.
+
+Use the Git production revision and Pages deployment history for site rollback. D1 Time Travel is separate for the booking and gallery databases. Never restore either without explicit approval. Review active sessions, credentials and file references after recovery. Original photographs must be backed up independently.
