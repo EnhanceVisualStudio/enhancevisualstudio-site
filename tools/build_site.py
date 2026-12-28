@@ -93,7 +93,7 @@ PHOTOS = {
     14: (2048, 1365, "Guests gathered around a low picnic table at an outdoor engagement celebration", "Engagements"),
 }
 NAV = [
-    ("index.html", "Home"), ("services.html", "Photography Services"), ("packages.html", "Packages"), ("portfolio.html", "Portfolio"),
+    ("index.html", "Home"), ("services.html", "Photography Services"), ("packages.html", "Packages"), ("portfolio.html", "Portfolio"), ("events.html", "Client Galleries"),
     ("studio-rental.html", "Rent the Studio"),
     ("about.html", "About"), ("collective.html", "Creative Collective"), ("contact.html", "Contact"),
 ]
@@ -637,7 +637,7 @@ def build_smugmug_customization(site_origin=SITE):
     for url, label in NAV:
         if url == "studio-rental.html":
             continue
-        target = "/" if url == "events.html" else site_origin + ("/" if url == "index.html" else "/" + Path(url).stem)
+        target = site_origin + ("/" if url == "index.html" else "/" + Path(url).stem)
         nav.append(f'<a href="{target}">{label}</a>')
     nav.append(f'<a class="evs-button" href="{site_origin}/book">Book a Session</a>')
     navigation = '<nav class="evs-gallery-nav" aria-label="Primary">' + "".join(nav) + "</nav>\n"
@@ -665,7 +665,7 @@ def build(smugmug_site_origin=SITE):
          noindex=True)
     page("index.html", "Photography Studio in Oakland, California",
          f"Oakland, California portraits, studio sessions, weddings, events, headshots, and commercial photography by Enhance Visual Studio. {SLOGAN}", home())
-    page("events.html", "Event Photography & Galleries", "Find your Enhance Visual Studio event gallery or request a private photography gallery link.", gallery_page())
+    page("events.html", "Client Galleries", "Search published Enhance Visual Studio galleries by name. Browse public photographs or unlock a private collection with its password.", gallery_page())
     page("admin.html", "Gallery manager", "Private gallery administration.", gallery_page(True), noindex=True)
     page("services.html", "Photography Services", "Explore Oakland, California portrait, wedding, event, headshot, branding, and commercial photography.", services())
     page("portfolio.html", "Photography Portfolio", "Browse studio portraits, editorial photography and engagement imagery by Enhance Visual Studio.", portfolio())
@@ -715,7 +715,7 @@ def build(smugmug_site_origin=SITE):
       <h2>Client galleries</h2>
       <p>Enhance Visual Studio stores original photographs, previews and thumbnails in a private Google Drive folder. Only the studio connects a Google account. The gallery uses Google Drive access to store, organize, display, deliver and delete files created with or explicitly opened in the app. Clients do not need a Google account.</p>
       <p>Cloudflare processes requests and stores album details, file references, password hashes, and visit and download counts. We use cookies to manage access, network information to limit repeated attempts and browser storage to remember your favorites on this device.</p>
-      <p>Public albums can appear in the directory. Anyone with an unlisted link can view that album unless a password is required. Private albums require a password. Keep links and passwords private. Original downloads may include location metadata. Expiration ends online access without deleting stored files or copies already downloaded.</p>
+      <p>Every published gallery displays its name, event date, photo count, access status and cover photograph in the directory. Private galleries require a password to view the remaining photographs or download files. Keep links and passwords private. Original downloads may include location metadata. Expiration ends online access without deleting stored files or copies already downloaded.</p>
       <p>We do not sell Google user data or use it for advertising. Our use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements. The studio can revoke access through Google Account permissions. Revoking access does not delete stored photographs.</p>
     </div></section>""" + cta("Your information","Contact the studio to request access, corrections or deletion, or for help with your existing SmugMug gallery.","contact.html","Contact the studio"))
     questions = [("Is my date reserved?", "A request starts a conversation. The studio must confirm availability and receive your non-refundable retainer."),("What if my plans change?",POLICIES[2][1]),("When will I see my photographs?",POLICIES[4][1]),("Can I request RAW files?",POLICIES[5][1]),("Where is my gallery?","Use your private delivery link or request it through Client Galleries.")]

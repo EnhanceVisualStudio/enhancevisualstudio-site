@@ -41,8 +41,10 @@ export async function start() {
     return;
   }
   const a = state.albums.find((x) => x.share === location.hash.slice(1));
-  if (location.hash === "#rentals") await (await import("./rentals.mjs")).rentals(signout);
-  else if (location.hash === "#sessions") await (await import("./sessions.mjs")).sessions(signout);
+  if (location.hash === "#rentals")
+    await (await import("./rentals.mjs")).rentals(signout);
+  else if (location.hash === "#sessions")
+    await (await import("./sessions.mjs")).sessions(signout);
   else if (a || location.hash === "#new") await edit(a);
   else {
     const { used, cap, reads = 0, writes = 0, maxA, maxB } = state;
@@ -86,15 +88,16 @@ async function edit(a) {
  ${input("title", "Album name", "text", a?.title, 'required maxlength="130"')}
  ${input("event", "Event date", "date", a?.event)}
  <label class="wide">Description<textarea maxlength="1500" name="description">${esc(a?.description)}</textarea></label>
- <label>Visibility<select name="visibility">${["private", "unlisted", "public"].map((v) => "<option " + (a?.visibility === v ? "selected" : "") + ">" + v + "</option>").join("")}</select></label>
+ <label>Gallery access<select name="visibility">${["private", "public"].map((v) => "<option " + ((a?.visibility === "unlisted" ? (a.locked ? "private" : "public") : a?.visibility) === v ? "selected" : "") + ">" + v + "</option>").join("")}</select></label>
  ${input("expires", "Expires · device local time", "datetime-local", expires)}
  ${input("pass", a?.locked ? "New password · blank keeps existing" : "Password · required for private sharing", "password", "", 'minlength="12" maxlength="150" autocomplete="new-password"')}
  ${a?.locked ? check("clear", "Remove password", false) : ""}
  ${check("downloads", "Allow original downloads", a?.downloads ?? true)}
  ${check("watermark", "Watermark previews before upload", a?.watermark)}
- ${check("live", "Publish gallery", a?.live)}
- <small class="wide">Drafts are visible only here. Public galleries appear in the directory. Anyone with an unlisted link can view it unless password protected. Original JPEGs include embedded metadata.</small>
- <button class="button">${a ? "Save settings" : "Create draft or gallery"}</button></form>
+ ${a ? check("live", "Publish in Client Galleries", a.live) : ""}
+ <small class="wide">Drafts are visible only here. To switch to public, remove any existing password. Original JPEGs include embedded metadata.</small>
+ <p class="wide">Publishing lists the name, date, photo count and cover for everyone. Private galleries require a password. The first upload is the initial cover. Use Set cover to change it before publishing.</p>
+ <button class="button">${a ? "Save settings" : "Create draft"}</button></form>
  ${
    !a
      ? ""
@@ -111,8 +114,21 @@ async function edit(a) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));
     if (
+      d.live &&
+      !a?.live &&
+      !confirm(
+        d.visibility === "private"
+          ? "Publish the cover, title, date and photo count? All other photos will require the password."
+          : "Publish all photographs for anyone to view?",
+      )
+    )
+      return;
+    if (
       (d.clear ||
-        (a?.visibility !== "public" && d.visibility === "public" && d.live)) &&
+        (a?.live &&
+          a.visibility !== "public" &&
+          d.visibility === "public" &&
+          d.live)) &&
       !confirm("Confirm this change to client access?")
     )
       return;
@@ -174,6 +190,11 @@ async function edit(a) {
     if (!act || working) return;
     const id = e.target.closest("article").dataset.id;
     if (act === "cover") {
+      if (
+        a.live &&
+        !confirm("Show this cover photograph publicly in Client Galleries?")
+      )
+        return;
       await op("cover", id);
       a.cover = id;
     } else await op("move", id, { up: act === "up" });

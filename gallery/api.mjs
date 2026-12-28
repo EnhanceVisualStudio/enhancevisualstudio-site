@@ -255,7 +255,7 @@ async function run(req, e) {
         title.length <= 130 &&
         typeof description === "string" &&
         description.length <= 1500 &&
-        ["private", "public", "unlisted"].includes(visibility) &&
+        ["private", "public"].includes(visibility) &&
         Number.isSafeInteger(expires) &&
         expires >= 0 &&
         (!event || /^\d{4}-\d\d-\d\d$/.test(event)),
@@ -273,6 +273,27 @@ async function run(req, e) {
       !live || visibility !== "private" || hash,
       "Set a password before publishing a private gallery.",
     );
+    valid(
+      visibility !== "public" || !hash,
+      "For public access, remove the password and leave the new password blank.",
+    );
+    if (live) {
+      valid(
+        event &&
+          !isNaN(Date.parse(event)) &&
+          new Date(event).toISOString().slice(0, 10) === event,
+        "Choose the event date before publishing.",
+      );
+      valid(
+        a?.cover &&
+          (await one(
+            "SELECT id FROM photos WHERE id=? AND album=? AND ready=1",
+            a.cover,
+            a.id,
+          )),
+        "Save a draft, then upload and choose a cover before publishing.",
+      );
+    }
     const id = a?.id || uid();
     const values = [
       uid(),
@@ -309,7 +330,7 @@ async function run(req, e) {
   if (path === "list")
     return json(
       await all(
-        "SELECT share,title,event,description,CASE WHEN password='' THEN cover ELSE '' END cover,password!='' locked,(SELECT count(*) FROM photos WHERE album=a.id AND ready=1) count FROM albums a WHERE visibility='public' AND live=1 AND (expires=0 OR expires>?) ORDER BY event DESC",
+        "SELECT share,title,event,password!='' locked,(SELECT count(*) FROM photos WHERE album=a.id AND ready=1) count FROM albums a WHERE live=1 AND (expires=0 OR expires>?) AND (visibility!='private' OR password!='') ORDER BY event DESC,created DESC,id",
         now(),
       ),
     );
@@ -357,6 +378,30 @@ async function run(req, e) {
       "Gallery unavailable",
       404,
     );
+    // Never accept a photo ID, resolution or download token on the public cover route.
+    if (path === "cover") {
+      check(
+        req.method === "GET" &&
+          [...q.keys()].length === 1 &&
+          a.cover &&
+          (await one(
+            "SELECT id FROM photos WHERE id=? AND album=? AND ready=1",
+            a.cover,
+            a.id,
+          )),
+        "Cover unavailable",
+        404,
+      );
+      await charge(0, 1);
+      const file = await store.get(a.cover + "/thumb");
+      check(file, "Cover unavailable", 404);
+      return new Response(file.body, {
+        headers: {
+          "Content-Type": "image/jpeg",
+          "Content-Length": String(file.size),
+        },
+      });
+    }
     if (a.password) {
       if (path === "unlock" && post) {
         const key = "pw:" + a.id + ":" + ip;
@@ -437,6 +482,10 @@ async function run(req, e) {
     if (id) {
       const p = await photo();
       if (p) {
+        valid(
+          !a.live || a.cover !== id,
+          "Change the public cover or unpublish before deleting this photograph.",
+        );
         await sql("UPDATE photos SET ready=0 WHERE id=?", id).run();
         await store.delete(kinds.map((k) => id + "/" + k));
         await db.batch([

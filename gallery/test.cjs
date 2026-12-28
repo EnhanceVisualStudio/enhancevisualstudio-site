@@ -30,6 +30,7 @@ const origin = "http://127.0.0.1:8792",
     await p.click("#login button");
     await p.click('a[href="#new"]');
     await p.fill("[name=title]", "Gallery QA " + count);
+    await p.fill("[name=event]", "2026-08-11");
     await p.fill("[name=pass]", pass);
     await p.check("[name=watermark]");
     await p.click("#settings button");
@@ -79,14 +80,25 @@ const origin = "http://127.0.0.1:8792",
     );
     console.log(await p.innerText("#evg-note"), await p.innerText("#upload"));
     assert((await p.innerText("#evg-note")).includes("Batch complete"));
+    p.once("dialog", (d) => d.accept());
     await p.check("[name=live]");
     await p.click("#settings button");
     await p.waitForFunction(() =>
       document.querySelector("#evg-note").textContent.includes("saved"),
     );
-    assert(!(await (await req("list")).text()).includes(share));
+    assert((await (await req("list")).text()).includes(share));
     const album = async () => (await req("album?a=" + share)).json();
-    await g.goto(url);
+    await g.goto(origin + "/events");
+    const directoryCard = g.locator('.collection[href="#' + share + '"]');
+    await directoryCard.waitFor();
+    assert.match(await directoryCard.innerText(), /Private/);
+    await g.fill("#gallery-search", "Gallery QA " + count);
+    await g.click("[data-access=Public]");
+    assert.equal(await directoryCard.count(), 0);
+    await g.click("[data-access=Private]");
+    await directoryCard.focus();
+    await g.keyboard.press("Enter");
+    await g.waitForURL(url);
     const media =
       "media?a=" +
       share +
@@ -147,6 +159,7 @@ const origin = "http://127.0.0.1:8792",
       assert(fs.readFileSync(await qr.path(), "utf8").includes("<svg"));
       const tile = p.locator(".manage-grid article").nth(1);
       const second = await tile.getAttribute("data-id");
+      p.once("dialog", (d) => d.accept());
       await tile.locator("[data-act=cover]").click();
       await tile.getByText("★ Cover").waitFor();
       assert.equal((await album()).cover, second);

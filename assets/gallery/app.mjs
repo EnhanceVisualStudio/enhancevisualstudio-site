@@ -84,27 +84,7 @@ root.addEventListener(
 const share = location.hash.slice(1);
 window.addEventListener("hashchange", () => location.reload());
 async function guest() {
-  if (!share) {
-    page(
-      "Client galleries",
-      `<div class="welcome"><div><small>Private access</small><h2>Your collection awaits.</h2><p>Paste the gallery link from your delivery email. If your collection is protected, you’ll be asked for its password next.</p></div>
- <form id="lookup"><label>Gallery link<input type="text" autocomplete="off" required placeholder="Paste your private link"></label><button class="button">Open collection →</button><br><a class="text-link" href="/contact">Request a new link ↗</a></form></div><div id="directory"></div>`,
-    );
-    $("#lookup").onsubmit = safe((e) => {
-      e.preventDefault();
-      const id = $("#lookup input").value.trim().split("#").pop();
-      if (!/^[a-f0-9-]{36}$/.test(id))
-        throw Error("Paste the complete gallery link from the studio.");
-      location.hash = id;
-    });
-    const albums = await api("list");
-    if (albums.length)
-      $("#directory").innerHTML =
-        '<p class="kicker">Public collections</p><div class="albums">' +
-        albums.map((a) => card(a)).join("") +
-        "</div>";
-    return;
-  }
+  if (!share) return (await import("./directory.mjs")).directory();
   if (!/^[a-f0-9-]{36}$/.test(share)) throw Error("Check your gallery link.");
   const route = "?a=" + share;
   let a;
@@ -114,13 +94,15 @@ async function guest() {
     page(
       e.status === 401 ? "Private collection" : "Gallery unavailable",
       e.status === 401
-        ? `<form id="unlock"><label>Gallery password<input type="password" autocomplete="current-password" required></label><button class="button">Open gallery</button></form>`
+        ? `<a href="/events">← All galleries</a><form id="unlock"><label>Gallery password<input type="password" autocomplete="current-password" required></label><button class="button">Open gallery</button></form>`
         : '<a href="/contact">Contact the studio for a new link</a>',
     );
     if ($("#unlock"))
       $("#unlock").onsubmit = safe(async (ev) => {
         ev.preventDefault();
-        await api("unlock" + route, { pass: $("#unlock input").value });
+        say("");
+        try{await api("unlock" + route, { pass: $("#unlock input").value });}
+        catch(e){$("#unlock input").focus();$("#unlock input").select();throw e}
         await guest();
       });
     return;

@@ -268,7 +268,7 @@
 }
 
 @layer responsive {
-  @media (max-width: 1080px) {
+  @media (max-width: 1240px) {
     .header-row { gap: .2rem; padding-block: .35rem .45rem; }
     .site-nav { width: 100%; gap: .65rem 1.25rem; padding-bottom: .4rem; }
     .header-row:has(.menu-button:not([hidden])) .menu-button {
@@ -353,7 +353,7 @@ summary {cursor:pointer;color:var(--gold-light)}
 #review p {display:grid;grid-template-columns:45% 1fr;gap:.6rem;overflow-wrap:anywhere;font-size:.9rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
 #review strong {color:var(--gold-light)}
 #progress {margin-bottom:1.2rem;scroll-margin-top:2rem}
-@media(max-width:1080px){
+@media(max-width:1240px){
  .site-nav {max-height:60svh;overflow:auto}
  .site-nav:has(.dropdown[open]) {padding-bottom:14rem}
  .dropdown {position:static}

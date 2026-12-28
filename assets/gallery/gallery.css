@@ -309,39 +309,11 @@
     transition: none !important;
   }
 }
-.evg .welcome {
-  background:
-    radial-gradient(ellipse at 98% 85%, #46331855, transparent 60%),
-    linear-gradient(115deg, #151514, #0b0b0b);
-  padding: clamp(1.35rem, 5vw, 4rem);
-  border: 1px solid #39342a;
-  display: grid;
-  align-items: center;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(1rem, 6vw, 6rem);
-  margin-block: 2rem;
-}
-.evg .welcome form {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.evg .welcome small,
 .evg .kicker {
   color: var(--gold);
   text-transform: uppercase;
   letter-spacing: 0.16em;
   font-size: 0.72rem;
-}
-.evg .welcome p {
-  max-width: 43ch;
-  margin-top: 1rem;
-}
-.evg .welcome h2 {
-  margin: 0.8rem 0;
-}
-.evg .welcome .button {
-  margin-bottom: 1.25rem;
 }
 body:has(.evg) .footer-brand p:last-child {
   white-space: nowrap;
@@ -360,17 +332,6 @@ body:has(.evg) .footer-brand p:last-child {
 @keyframes evsheen {
   to {
     background-position: 200% 0;
-  }
-}
-@media (max-width: 760px) {
-  .evg .welcome {
-    grid-template-columns: 1fr;
-  }
-  .evg .welcome form {
-    min-width: 0;
-  }
-  .evg .welcome .button {
-    width: 100%;
   }
 }
 .evg .fields > * {
@@ -401,4 +362,163 @@ body:has(.evg) .footer-brand p:last-child {
 }
 .evg .masonry button[data-view] img {
   opacity: 1;
+}
+.evg .dir-intro {
+  max-width: 60ch;
+  line-height: 1.7;
+}
+.dir-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.6rem;
+}
+.evg .find-gallery {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: 1 1 17rem;
+  max-width: 32rem;
+  min-width: 0;
+  background: #101010;
+  padding-inline: 1rem;
+  border: 1px solid #65583c;
+  border-radius: 4px;
+}
+.evg .find-gallery input[type="search"] {
+  background: none;
+  border: 0;
+  padding-inline: 0;
+  margin: 0;
+  min-height: 48px;
+  color-scheme: dark;
+}
+.evg .find-gallery input::placeholder {
+  color: #bdbbb5;
+}
+.evg .dir-tools .bar {
+  margin: 0;
+  gap: 0.35rem;
+}
+.evg .dir-tools button[aria-pressed="true"] {
+  background: var(--gold-fill);
+  color: #080808;
+  font-weight: 800;
+}
+.evg .dir-count {
+  margin: 1.4rem 0;
+  font-size: 0.9rem;
+}
+.directory {
+  display: grid;
+  gap: clamp(1rem, 2vw, 2rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.evg .collection {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  background: #0d0d0d;
+  border: 1px solid #37332c;
+  transition: border-color 0.25s;
+}
+.evs-cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 5/4;
+  background: #191813;
+}
+.evs-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s;
+}
+.evs-cover .access {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  background: #080808ed;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid #897445;
+  padding: 0.4rem 0.75rem;
+  border-radius: 2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.evs-cover svg {
+  color: var(--gold);
+}
+.evs-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(1rem, 1.6vw, 1.6rem);
+}
+.evg .evs-info h2 {
+  margin: 0 0 0.6rem;
+  color: white;
+  font-size: clamp(1.65rem, 2.3vw, 2.3rem);
+}
+.evg .evs-info p {
+  margin: 0 0 1.35rem;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #cdcbc5;
+}
+.view-gallery {
+  margin-top: auto;
+  border-top: 1px solid #383329;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  padding-top: 1rem;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+.view-gallery span {
+  font-size: 1.3rem;
+}
+.collection:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+}
+#dir-empty {
+  text-align: center;
+  border-block: 1px solid var(--line);
+  padding: 3rem 1rem;
+}
+#dir-empty h2 {
+  margin-bottom: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collection:is(:hover, :focus-visible) img {
+    transform: scale(1.04);
+  }
+}
+@media (max-width: 1080px) {
+  .directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .directory {
+    grid-template-columns: 1fr;
+  }
+  .dir-tools .bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .evg .dir-tools button:not(.button) {
+    padding-inline: 0.25rem;
+  }
 }
