@@ -84,11 +84,6 @@ PHOTOS = {
     7: (1080, 1363, "Studio portrait in a black leather jacket and heeled boots", "Studio", "Editorial"),
     8: (8145, 5433, "Reclining studio portrait in a black leopard-print outfit and platform heels", "Editorial"),
     9: (2732, 4096, "Smiling woman in a red ruffled dress against a charcoal backdrop", "Studio", "Portraits"),
-    10: (1997, 1123, "Couple posing beneath a white parasol at an outdoor celebration", "Engagements"),
-    11: (1365, 2048, "Couple holding hands beneath a canopy at their outdoor engagement picnic", "Engagements"),
-    12: (2048, 1365, "Engaged couple posing with guests on the lawn at their celebration", "Engagements"),
-    13: (1365, 2048, "The engaged couple posing with a guest beneath garden trees", "Engagements"),
-    14: (2048, 1365, "Guests gathered around a low picnic table at an outdoor engagement celebration", "Engagements"),
 }
 NAV = [
     ("index.html", "Home"), ("services.html", "Photography Services"), ("packages.html", "Packages"), ("portfolio.html", "Portfolio"), ("events.html", "Client Galleries"),
@@ -237,7 +232,7 @@ def cta(title, copy, url="book.html", label="Book a session"):
     </div></section>'''
 
 
-ALBUMS = {"silver": ("Silver & sequins", [1,2]), "garden": ("The garden engagement", [10,11,12,13,14])}
+ALBUMS = {"silver": ("Silver & sequins", [1,2])}
 # Only add approved campaigns. Each row contains title, image ID, description,
 # approved price text, dates, inclusions and the associated service slug.
 COLLECTIONS = []
@@ -273,7 +268,6 @@ def home():
       <div class="work-grid">
         <a class="work-tile" href="portfolio.html?category=studio">{photo(1, '(max-width: 700px) 45vw, 28vw')}<span>Studio Portraits <b aria-hidden="true">↗</b></span></a>
         <a class="work-tile" href="portfolio.html?category=editorial">{photo(3, '(max-width: 700px) 45vw, 28vw')}<span>Editorial <b aria-hidden="true">↗</b></span></a>
-        <a class="work-tile wide" href="portfolio.html?category=engagements">{photo(14, '(max-width: 700px) 90vw, 45vw')}<span>Engagements <b aria-hidden="true">↗</b></span></a>
       </div>
     </div></section>
     <section class="section"><div class="wrap">
@@ -293,8 +287,7 @@ def home():
       <a class="button" href="studio-rental.html">Book studio time <span aria-hidden="true">↗</span></a>
     </div></section>
     {seasonal()}
-    <section class="section event-feature"><div class="wrap event-split">
-      <div>{photo(14, "(max-width: 760px) 90vw, 48vw")}</div>
+    <section class="section event-feature"><div class="wrap">
       <div class="event-copy">
         <p class="eyebrow">Events &amp; celebrations</p>
         <h2>Find your <em>photographs.</em></h2>
@@ -333,10 +326,10 @@ SESSION_GUIDE = {
     "family": ("Room to play", "Share the ages of the children and the combinations of relatives you want together. Include a familiar place or activity that puts everyone at ease."),
     "graduation": ("Beyond the cap and gown", "Choose a meaningful campus spot and tell us about your regalia, guests and announcement deadline."),
     "editorial": ("Build a visual story", "Share your palette, styling references and intended crops. A close beauty frame and a full-length look each call for a different approach to light.", 3),
-    "couples": ("Choose a place with a story", "Think of a walk, a picnic or the spot where you met. Tell us if you want quiet portraits together or a celebration with friends.", 11),
+    "couples": ("Choose a place with a story", "Think of a walk, a picnic or the spot where you met. Tell us if you want quiet portraits together or a celebration with friends."),
     "birthdays": ("Portrait or party?", "For a styled portrait, share your wardrobe and color ideas. For a gathering, include the venue, guest count and moments to catch."),
-    "weddings": ("A first look at the timeline", "For an engagement session, share your preferred setting. For wedding coverage, include the ceremony and reception locations, key traditions and approximate hours.", 10),
-    "events": ("Map the moments", "Send a run of show with arrivals, speeches and group portraits. It helps us plan where to be when the room comes together.", 14),
+    "weddings": ("A first look at the timeline", "For an engagement session, share your preferred setting. For wedding coverage, include the ceremony and reception locations, key traditions and approximate hours."),
+    "events": ("Map the moments", "Send a run of show with arrivals, speeches and group portraits. It helps us plan where to be when the room comes together."),
     "headshots": ("Frame your profile", "Tell us about the role, background requirements and where your portrait will appear. For teams, include the number of people and any existing style guide."),
     "branding": ("Plan for real placements", "List the places your portraits will appear, from a homepage banner to a square social profile. Bring examples of the colors and textures associated with your work."),
     "food": ("From kitchen to menu", "Share the dish list, plating schedule and where the images will appear. Include any interior or ingredient details you want alongside the finished dishes."),
@@ -348,7 +341,7 @@ SESSION_GUIDE = {
 def service_story(slug):
     heading, copy, *images = SESSION_GUIDE[slug]
     if images:
-        caption = "Engagement celebration" if slug in ("couples","weddings","events") else "Studio selection"
+        caption = "Studio selection"
         return f'<section class="wrap section about-grid"><figure>{photo(images[0],"45vw")}<figcaption>{caption}</figcaption></figure><div><h2>{heading}</h2><p>{copy}</p><a class="text-link" href="portfolio.html">Explore Portfolio ↗</a></div></section>'
     return f'<section class="wrap section"><h2>{heading}</h2><p class="lead">{copy}</p></section>'
 
@@ -383,7 +376,6 @@ def portfolio():
     labels = {
         "Portraits": "Portraits",
         "Studio": "Studio Photography",
-        "Engagements": "Engagements",
         "Editorial": "Fashion & Editorial",
     }
     available = {tag for photo_data in PHOTOS.values() for tag in photo_data[3:]}
@@ -394,7 +386,7 @@ def portfolio():
     )
     albums = "".join(f'<option value="{key}">{escape(title)}</option>' for key,(title,_) in ALBUMS.items())
     figures = []
-    for number in dict.fromkeys([9, 3, 1, 10, 11, 7, 14, 4, 8, 12, 2, 6, 13, 5, *PHOTOS]):
+    for number in dict.fromkeys([9, 3, 1, 7, 4, 8, 2, 6, 5, *PHOTOS]):
         tags = PHOTOS[number][3:]
         membership = " ".join(k for k,(_,photos) in ALBUMS.items() if number in photos)
         tag_keys = " ".join(tag.lower() for tag in tags)
@@ -404,7 +396,7 @@ def portfolio():
           <a class="gallery-image" href="images/{number}.jpg">{img}</a>
           <figcaption>{escape(" / ".join(labels.get(tag, tag) for tag in tags))}</figcaption>
         </figure>''')
-    return intro("Selected work", "Photography portfolio.", "Studio, portrait, editorial and engagement photography by Enhance Visual Studio.") + f'''
+    return intro("Selected work", "Photography portfolio.", "Studio portraits and editorial photography by Enhance Visual Studio.") + f'''
     <section class="wrap" aria-label="Photographs">
       <div class="portfolio-gateway"><p>Looking for a complete event gallery?</p><a class="text-link" href="events.html">Find your event</a></div>
       <div class="filter-bar" id="gallery-filters" role="group" aria-label="Filter photographs" hidden>{filters}</div>
@@ -634,7 +626,7 @@ def build():
     page("events.html", "Client Galleries", "Search published Enhance Visual Studio galleries by name. Browse public photographs or unlock a private collection with its password.", gallery_page())
     page("admin.html", "Gallery manager", "Private gallery administration.", gallery_page(True), noindex=True)
     page("services.html", "Photography Services", "Explore Oakland, California portrait, wedding, event, headshot, branding, and commercial photography.", services())
-    page("portfolio.html", "Photography Portfolio", "Browse studio portraits, editorial photography and engagement imagery by Enhance Visual Studio.", portfolio())
+    page("portfolio.html", "Photography Portfolio", "Browse studio portraits and editorial photography by Enhance Visual Studio.", portfolio())
     page("about.html", "Raheim Dunkley", "Meet Raheim Dunkley, founder and photographer behind Enhance Visual Studio in Oakland, California.", f'''
     <section class="founder wrap" aria-labelledby="founder-name">
       <img src="images/display/raheim-dunkley-960.webp"

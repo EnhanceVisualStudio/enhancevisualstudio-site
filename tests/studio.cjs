@@ -53,11 +53,13 @@ const fs = require("node:fs");
       }
     }
     await page.goto(origin+"/portfolio.html");
-    await page.selectOption("#album","garden");
-    assert.equal(await page.locator("figure:visible").count(),5);
+    assert.equal(await page.locator(".gallery-image").count(),9);
+    assert.equal(await page.locator('[data-filter="engagements"], option[value="garden"]').count(),0);
+    await page.selectOption("#album","silver");
+    assert.equal(await page.locator("figure:visible").count(),2);
     await page.locator(".gallery-image:visible").first().click();
     await page.keyboard.press("ArrowRight");
-    assert.equal(await page.textContent(".lightbox-count"),"2 of 5");
+    assert.equal(await page.textContent(".lightbox-count"),"2 of 2");
     await page.keyboard.press("Escape");
     for(const pack of ["essential","signature","creative-campaign","collective"]){
       const booking = pack!=="collective";
