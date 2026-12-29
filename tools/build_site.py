@@ -128,6 +128,8 @@ def page(path, title, description, content, *, noindex=False):
         rental_assets = '<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="assets/gallery/gallery.css"><script type="module" src="assets/gallery/app.mjs"></script>'
     link_prefix = "/" if path == "404.html" else ""
     robots = '\n  <meta name="robots" content="noindex, follow">' if noindex else ""
+    verification = ('\n  <meta name="google-site-verification" content="OF48yqxvot5W5G765oMD7GqsyiKhLm75cBm5gceSJRI" />'
+                    if path == "index.html" else "")
     canonical = SITE + ("/" if path == "index.html" else "/" + Path(path).stem)
     current = ' aria-current="page"'
     links = "".join(
@@ -155,7 +157,7 @@ def page(path, title, description, content, *, noindex=False):
     document = f'''<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8">{verification}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0a0a">
   <title>{escape(title)} | Enhance Visual Studio</title>
