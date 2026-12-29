@@ -313,6 +313,11 @@
     .work-tile span { font-size: 1.35rem; }
     .hero .button { padding-inline: .8rem; gap: .45rem; }
   }
+  .work-grid > .work-tile:not(.lifestyle-tile) { container-type: inline-size; }
+  @container (max-width: 16rem) {
+    .work-grid > .work-tile:not(.lifestyle-tile) span { inset-inline: 5%; gap: .25rem; font-size: min(10cqi, 1.35rem); }
+    .work-grid > .work-tile:not(.lifestyle-tile) b { font-size: min(9cqi, 1rem); }
+  }
   .lifestyle-tile { height: auto; container-type: inline-size; }
   .lifestyle-tile::after { content: none; }
   .lifestyle-tile img { height: auto; object-fit: contain; }
