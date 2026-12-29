@@ -246,6 +246,20 @@ def seasonal():
     return '<section class="section"><div class="wrap"><p class="eyebrow">Studio calendar</p><h2>Seasonal collections</h2>' + (cards or '<p>No limited sessions are open right now.</p><a class="text-link" href="contact.html">Ask about upcoming dates ↗</a>') + '</div></section>'
 
 
+LIFESTYLE_IMAGE = "images/display/oakland-lifestyle-photography-enhance-visual-studio"
+
+
+def lifestyle_photo(sizes):
+    return (
+        f'<img src="{LIFESTYLE_IMAGE}.webp" '
+        f'srcset="{LIFESTYLE_IMAGE}-480.webp 480w, {LIFESTYLE_IMAGE}-960.webp 960w, {LIFESTYLE_IMAGE}.webp 1707w" '
+        f'sizes="{sizes}" width="1707" height="2560" '
+        'title="Oakland Lifestyle Photography | Enhance Visual Studio" '
+        'alt="Woman wearing a black blouse and light denim jeans posing during an indoor lifestyle photography session in Oakland, California." '
+        'loading="lazy" decoding="async">'
+    )
+
+
 def home():
     white_text, gold_text = SLOGAN.rsplit(" ", 1)
     return f'''
@@ -270,6 +284,7 @@ def home():
       <div class="work-grid">
         <a class="work-tile" href="portfolio.html?category=studio">{photo(1, '(max-width: 700px) 45vw, 28vw')}<span>Studio Portraits <b aria-hidden="true">↗</b></span></a>
         <a class="work-tile" href="portfolio.html?category=editorial">{photo(3, '(max-width: 700px) 45vw, 28vw')}<span>Editorial <b aria-hidden="true">↗</b></span></a>
+        <a class="work-tile lifestyle-tile" href="portfolio.html?category=lifestyle">{lifestyle_photo('(max-width: 700px) 92vw, (max-width: 1440px) 32vw, 434px')}<span>Lifestyle Photography <b aria-hidden="true">↗</b></span></a>
       </div>
     </div></section>
     <section class="section"><div class="wrap">
@@ -379,8 +394,9 @@ def portfolio():
         "Portraits": "Portraits",
         "Studio": "Studio Photography",
         "Editorial": "Fashion & Editorial",
+        "Lifestyle": "Lifestyle Photography",
     }
-    available = {tag for photo_data in PHOTOS.values() for tag in photo_data[3:]}
+    available = {"Lifestyle"} | {tag for photo_data in PHOTOS.values() for tag in photo_data[3:]}
     categories = ["All", *(name for name in labels if name in available)]
     filters = "".join(
         f'<button type="button" data-filter="{name.lower()}" aria-pressed="{str(name == "All").lower()}">{escape(labels.get(name, name))}</button>'
@@ -397,6 +413,11 @@ def portfolio():
         <figure data-albums="{membership}" data-categories="{tag_keys}">
           <a class="gallery-image" href="images/{number}.jpg">{img}</a>
           <figcaption>{escape(" / ".join(labels.get(tag, tag) for tag in tags))}</figcaption>
+        </figure>''')
+    figures.append(f'''
+        <figure data-albums="" data-categories="lifestyle">
+          <a class="gallery-image" href="{LIFESTYLE_IMAGE}.webp">{lifestyle_photo("(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw")}</a>
+          <figcaption>Lifestyle Photography</figcaption>
         </figure>''')
     return intro("Selected work", "Photography portfolio.", "Studio portraits and editorial photography by Enhance Visual Studio.") + f'''
     <section class="wrap" aria-label="Photographs">
