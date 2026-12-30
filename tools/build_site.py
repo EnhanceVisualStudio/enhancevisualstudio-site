@@ -272,6 +272,7 @@ def home():
         <p class="hero-description">Professional photography and private studio rentals in the heart of Oakland. Serving individuals, couples, brands and creatives throughout the Bay Area.</p>
         <div class="actions">
           <a class="button" href="book.html">Book a session <span aria-hidden="true">↗</span></a>
+          <a class="button button-ghost" href="studio-rental.html">Rent the Studio</a>
           <a class="button button-ghost" href="portfolio.html">Explore Portfolio</a>
         </div>
       </div>
