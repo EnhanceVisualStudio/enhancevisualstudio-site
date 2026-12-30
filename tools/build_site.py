@@ -12,7 +12,7 @@ SOCIALS = [
     ("Instagram", "https://instagram.com/enhancevisualstudio"),
     ("TikTok", "https://tiktok.com/@enhancevisualstudio"),
     ("YouTube", "https://youtube.com/@enhancevisualstudio"),
-    ("Facebook", "https://facebook.com/enhancevisualstudio"),
+    ("Facebook", "https://www.facebook.com/enhancevisualstudios"),
 ]
 CONTACT_ONLY = {"studio-rental": "Rent Photo Studio"}
 SERVICES = {
