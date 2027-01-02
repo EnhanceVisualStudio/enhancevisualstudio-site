@@ -1,3 +1,8 @@
+import {
+  watermark as renderJob,
+  style as validateStyle,
+  pending,
+} from "./watermark.mjs";
 import { security } from "./security.mjs";
 import { drive } from "./drive.mjs";
 import { createRemoteJWKSet, jwtVerify } from "jose";
@@ -262,12 +267,24 @@ async function run(req, e) {
       429,
     );
   }
+  if (path === "admin/watermark-defaults" && post) {
+    await sql(
+      "INSERT OR REPLACE INTO wm_settings VALUES('default',?)",
+      validateStyle(data, valid),
+    ).run();
+    return json({});
+  }
+  const derivative = async (id) =>
+    (await one("SELECT prefix FROM wm_active WHERE photo=?", id))?.prefix || id;
   if (path === "admin/list") {
     const albums = await all(
-      "SELECT id,share,title,event,description,cover,visibility,live,expires,downloads,watermark,visits,delivered,password!='' locked,(SELECT count(*) FROM photos WHERE album=a.id AND ready=1) count FROM albums a ORDER BY created DESC",
+      "SELECT (SELECT style FROM wm_settings WHERE album=a.id) mark,id,share,title,event,description,cover,visibility,live,expires,downloads,watermark,visits,delivered,password!='' locked,(SELECT count(*) FROM photos WHERE album=a.id AND ready=1) count FROM albums a ORDER BY created DESC",
     );
     return json({
       albums,
+      defaults: (
+        await one("SELECT style FROM wm_settings WHERE album='default'")
+      )?.style,
       cap,
       maxA,
       maxB,
@@ -276,7 +293,11 @@ async function run(req, e) {
       drive: store.quota
         ? await store.quota().catch(() => ({ unavailable: true }))
         : null,
-      used: (await one("SELECT coalesce(sum(bytes),0) used FROM photos")).used,
+      used: (
+        await one(
+          "SELECT coalesce(sum(bytes),0)+" + pending + " used FROM photos",
+        )
+      ).used,
       ...(await one("SELECT reads,writes FROM usage WHERE period=?", month)),
     });
   }
@@ -342,6 +363,10 @@ async function run(req, e) {
       );
     }
     const id = a?.id || uid();
+    const mark =
+      !a && data.mark
+        ? validateStyle({ ...data.mark, enabled: !!watermark }, valid)
+        : null;
     const values = [
       uid(),
       title.trim(),
@@ -355,10 +380,15 @@ async function run(req, e) {
       +!!watermark,
     ];
     if (a) {
+      check(
+        !(await one("SELECT 1 FROM wm_jobs WHERE album=?", id)),
+        "Finish the preview job first.",
+        409,
+      );
       valid(
         a.watermark === +!!watermark ||
           !(await one("SELECT id FROM photos WHERE album=? LIMIT 1", id)),
-        "Choose the watermark before uploading. Existing previews must be regenerated.",
+        "Use the Watermark panel to rebuild existing previews.",
       );
       await sql(
         "UPDATE albums SET version=?,title=?,event=?,description=?,visibility=?,live=?,password=?,expires=?,downloads=?,watermark=? WHERE id=?",
@@ -372,6 +402,7 @@ async function run(req, e) {
         id,
         uid(),
       ).run();
+    if (mark) await sql("INSERT INTO wm_settings VALUES(?,?)", id, mark).run();
     return json({ id });
   }
   if (path === "list")
@@ -440,7 +471,7 @@ async function run(req, e) {
         404,
       );
       await charge(0, 1);
-      const file = await store.get(a.cover + "/thumb");
+      const file = await store.get((await derivative(a.cover)) + "/thumb");
       check(file, "Cover unavailable", 404);
       return new Response(file.body, {
         headers: {
@@ -477,6 +508,32 @@ async function run(req, e) {
   const id = q.get("p") || "";
   const photo = () =>
     one("SELECT * FROM photos WHERE id=? AND album=?", id, a.id);
+  if (path.startsWith("admin/wm/"))
+    return renderJob({
+      path,
+      a,
+      photo,
+      sql,
+      one,
+      all,
+      db,
+      data,
+      store,
+      charge,
+      check,
+      valid,
+      cap,
+      req,
+      post,
+      url,
+      uid,
+    });
+  if (["admin/reserve", "admin/remove", "admin/finish"].includes(path))
+    check(
+      !(await one("SELECT 1 FROM wm_jobs WHERE album=?", a.id)),
+      "Finish the watermark job first.",
+      409,
+    );
   if (path === "admin/hide" && post) {
     await sql(
       "UPDATE albums SET version=?,live=0 WHERE id=?",
@@ -534,13 +591,22 @@ async function run(req, e) {
           "Change the public cover or unpublish before deleting this photograph.",
         );
         await sql("UPDATE photos SET ready=0 WHERE id=?", id).run();
-        await store.delete(kinds.map((k) => id + "/" + k));
+        const prefix = await derivative(id);
+        await store.delete([
+          id + "/original",
+          prefix + "/preview",
+          prefix + "/thumb",
+        ]);
         await db.batch([
           sql("DELETE FROM photos WHERE id=?", id),
           sql("UPDATE albums SET cover='' WHERE id=? AND cover=?", a.id, id),
         ]);
       }
-    } else await sql("DELETE FROM albums WHERE id=?", a.id).run();
+    } else
+      await db.batch([
+        sql("DELETE FROM albums WHERE id=?", a.id),
+        sql("DELETE FROM wm_settings WHERE album=?", a.id),
+      ]);
     return json({});
   }
   if (path === "admin/reserve" && post) {
@@ -559,10 +625,22 @@ async function run(req, e) {
         !!data.watermark === !!a.watermark,
       "Check JPEG size, format and saved watermark setting",
     );
+    const saved = (
+      await one("SELECT style FROM wm_settings WHERE album=?", a.id)
+    )?.style;
+    check(
+      !a.watermark || (saved || null) === (data.mark || null),
+      "Watermark changed. Refresh and retry.",
+      409,
+    );
     const total = sizes.reduce((s, b) => s + b, 0);
     const room = store.quota ? (await store.quota()).available : cap;
     await sql(
-      "INSERT OR IGNORE INTO photos(id,album,fingerprint,name,sizes,bytes,position) SELECT ?,?,?,?,?,?,(SELECT coalesce(max(position),0)+1 FROM photos WHERE album=?) WHERE (SELECT coalesce(sum(bytes),0) FROM photos)+?<=? AND (SELECT coalesce(sum(bytes),0) FROM photos WHERE ready=0)+?<=?",
+      "INSERT OR IGNORE INTO photos(id,album,fingerprint,name,sizes,bytes,position) SELECT ?,?,?,?,?,?,(SELECT coalesce(max(position),0)+1 FROM photos WHERE album=?) WHERE (SELECT coalesce(sum(bytes),0) FROM photos)+" +
+        pending +
+        "+?<=? AND (SELECT coalesce(sum(bytes),0) FROM photos WHERE ready=0)+" +
+        pending +
+        "+?<=? AND NOT EXISTS(SELECT 1 FROM wm_jobs WHERE album=?)",
       uid(),
       a.id,
       fingerprint,
@@ -574,6 +652,7 @@ async function run(req, e) {
       cap,
       total,
       room,
+      a.id,
     ).run();
     let p = await one(
       "SELECT * FROM photos WHERE album=? AND fingerprint=?",
@@ -655,7 +734,9 @@ async function run(req, e) {
     if (k === "original")
       check(a.downloads && (await verify(a.version + id, q.get("sig"))));
     await charge(0, 1);
-    const file = await store.get(id + "/" + k);
+    const file = await store.get(
+      (k === "original" ? id : await derivative(id)) + "/" + k,
+    );
     check(file, "File unavailable", 404);
     if (k === "original")
       await sql(

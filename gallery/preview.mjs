@@ -49,7 +49,7 @@ const mf = new Miniflare({
   },
 });
 const db = await mf.getD1Database("DB");
-for (const file of ["schema.sql", "security.sql"])
+for (const file of ["schema.sql", "security.sql", "watermark.sql"])
   for (const stmt of fs.readFileSync(file, "utf8").split(";"))
     if (stmt.trim()) await db.prepare(stmt).run();
 const root = path.resolve("..");

@@ -1,3 +1,4 @@
+import { resize, editorial, panel, controls } from "./watermark.mjs";
 import { api, esc, page, say, safe, $, img, link, card, more } from "./app.mjs";
 import { qr } from "./vendor.mjs";
 const call = (p, d) => api("admin/" + p, d);
@@ -61,7 +62,8 @@ export async function start() {
     await (await import("./rentals.mjs")).rentals(signout);
   else if (location.hash === "#sessions")
     await (await import("./sessions.mjs")).sessions(signout);
-  else if (a || location.hash === "#new") await edit(a);
+  else if (a || location.hash === "#new")
+    await edit(a, JSON.parse(state.defaults || "null"));
   else {
     const { used, cap, reads = 0, writes = 0, maxA, maxB } = state;
     const room = state.drive ? (state.drive.available ?? 0) : cap;
@@ -191,7 +193,7 @@ async function checkBookings(output) {
       "Check incomplete. Review Photography sessions and Studio rentals directly.";
   }
 }
-async function edit(a) {
+async function edit(a, defaults) {
   const route = "?a=" + a?.share;
   const op = (action, id = "", data = {}) =>
     call(action + route + "&p=" + id, data);
@@ -222,7 +224,7 @@ async function edit(a) {
  ${input("pass", a?.locked ? "New password · blank keeps existing" : "Password · required for private sharing", "password", "", 'minlength="12" maxlength="150" autocomplete="new-password"')}
  ${a?.locked ? check("clear", "Remove password", false) : ""}
  ${check("downloads", "Allow original downloads", a?.downloads ?? true)}
- ${check("watermark", "Watermark previews before upload", a?.watermark)}
+ ${a ? "" : check("watermark", "Watermark previews", defaults?.enabled)}
  ${a ? check("live", "Publish in Client Galleries", a.live) : ""}
  <small class="wide">Drafts are visible only here. To switch to public, remove any existing password. Original JPEGs include embedded metadata.</small>
  <p class="wide">Publishing lists the name, date, photo count and cover for everyone. Private galleries require a password. The first upload is the initial cover. Use Set cover to change it before publishing.</p>
@@ -232,6 +234,7 @@ async function edit(a) {
      ? ""
      : `<section class="usage"><strong>${a.live ? "Published" : "Unpublished draft"} · ${a.count} photographs</strong><p>${a.visits} visits · ${a.delivered} original requests · ${a.locked ? "Password set" : "No password set"}</p>
  <div class="bar"><button id="copy">Copy link</button><a id="qr" download="EVS-gallery.svg">Download QR</a><a target="_blank" rel="noopener" href="${link(a.share)}">Client view ↗</a><button id="revoke">Revoke link</button></div></section>
+ ${panel()}
  <label id="drop">Drop JPEG files here or select files<input id="files" type="file" multiple accept="image/jpeg"></label>
  <small>Save settings first. Up to 64 MB per original. To resume after closing the page, select the same files again.</small>
  <progress id="progress" value="0" max="1"></progress><p role="status" id="upload"></p><button hidden id="retry">Retry failed uploads</button>
@@ -274,6 +277,8 @@ async function edit(a) {
     const saved = await call("save", {
       ...d,
       id: a?.id,
+      watermark: a ? a.watermark : d.watermark,
+      mark: defaults || editorial,
       expires:
         mode.value === "never"
           ? 0
@@ -311,8 +316,10 @@ async function edit(a) {
   let photos = [],
     working = false,
     failures = [];
+  let syncWatermark;
   async function refresh() {
     photos = (await call("album" + route)).photos;
+    syncWatermark?.();
     more(
       photos,
       grid,
@@ -394,7 +401,11 @@ async function edit(a) {
       while (queue.length) {
         const file = queue.shift();
         try {
-          const parts = await resize(file, a.watermark);
+          const parts = await resize(file, {
+            ...editorial,
+            ...JSON.parse(a.mark || "{}"),
+            enabled: !!a.watermark,
+          });
           let error;
           for (let retry = 0; retry < 3; retry++) {
             try {
@@ -403,6 +414,7 @@ async function edit(a) {
                 fingerprint: parts.hash,
                 sizes: parts.files.map((x) => x.size),
                 watermark: a.watermark,
+                mark: a.mark,
               });
               if (!r.done) {
                 for (let i = 0; i < 3; i++) {
@@ -485,55 +497,20 @@ async function edit(a) {
     true,
   );
   await refresh();
-}
-async function resize(file, wm) {
-  if (file.size > 64000000 || !/^.*\.jpe?g$/i.test(file.name))
-    throw Error("Choose a JPEG up to 64 MB");
-  const raw = await file.arrayBuffer(),
-    signature = new Uint8Array(raw, 0, 3);
-  if (signature[0] !== 255 || signature[1] !== 216 || signature[2] !== 255)
-    throw Error("Invalid JPEG");
-  const hash = Array.from(
-    new Uint8Array(await crypto.subtle.digest("SHA-256", raw)),
-    (n) => n.toString(16).padStart(2, "0"),
-  ).join("");
-  const bitmap = await createImageBitmap(file, {
-    imageOrientation: "from-image",
+  syncWatermark = await controls({
+    a,
+    photos: () => photos,
+    done: async (discarded) => {
+      await start();
+      say(discarded ? "Staged previews discarded." : "Preview rebuild complete. Originals unchanged.");
+    },
+    call,
+    route,
+    $,
+    safe,
+    busy: () => working,
+    lock: (v) => {
+      working = v;
+    },
   });
-  const files = [file];
-  try {
-    for (const size of [2048, 520]) {
-      const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      const c = canvas.getContext("2d");
-      c.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      if (wm) {
-        c.textAlign = "center";
-        c.fillStyle = "rgba(255,255,255,.65)";
-        c.shadowBlur = 5;
-        c.shadowColor = "black";
-        c.font = "600 " + Math.max(10, canvas.width / 27) + "px sans-serif";
-        c.fillText(
-          "ENHANCE VISUAL STUDIO",
-          canvas.width / 2,
-          canvas.height * 0.87,
-        );
-      }
-      files.push(
-        await new Promise((ok, bad) =>
-          canvas.toBlob(
-            (b) => (b ? ok(b) : bad(Error("Image encoding failed"))),
-            "image/jpeg",
-            size === 520 ? 0.78 : 0.87,
-          ),
-        ),
-      );
-      canvas.width = 1;
-    }
-  } finally {
-    bitmap.close();
-  }
-  return { hash, files };
 }
