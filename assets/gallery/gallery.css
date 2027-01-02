@@ -532,3 +532,19 @@ body:has(.evg) .footer-brand p:last-child {
 .evg .watermark p { margin:.8rem 0; }
 .evg #wm-failed { color:#ffc9ac; max-height:12rem; overflow:auto; }
 .evg .watermark [hidden] { display:none; }
+
+#light .photo-actions {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+}
+#light #share-photo {
+  color: var(--gold-light);
+  border-color: var(--gold);
+}
+#light-note:not(:empty) {
+  padding: 0 .6rem .5rem;
+  font-size: .85rem;
+}

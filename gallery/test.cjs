@@ -150,6 +150,7 @@ const origin = "http://127.0.0.1:8792",
       return fs.readFileSync(await file.path());
     };
     let original = await download("#save");
+    await require("./share-test.cjs")(b, url, pass, original);
     assert(
       original.equals(Buffer.from(originals, "base64")) ||
         data.photos[0].name !== "0.jpg",

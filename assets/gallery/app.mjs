@@ -83,6 +83,78 @@ root.addEventListener(
 );
 const share = location.hash.slice(1);
 window.addEventListener("hashchange", () => location.reload());
+// Share only a ticketed original. A slow fetch can outlast transient activation.
+function mobileShare(light, getOriginal, stop) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if ((!ios && !/Android/.test(navigator.userAgent)) ||
+      !navigator.share || !navigator.canShare || !window.File) return;
+  try {
+    if (!navigator.canShare({files: [new File(["x"], "photo.jpg", {type:"image/jpeg"})]})) return;
+  } catch { return; }
+
+  const button = document.createElement("button"),
+    label = ios ? "Save to Photos" : "Share photo",
+    note = light.querySelector("#light-note");
+  button.id = "share-photo";
+  button.textContent = label;
+  const row = document.createElement("div");
+  row.className = "photo-actions";
+  light.querySelector(".bar").append(row);
+  row.append(button, light.querySelector("#save"));
+  let request, ready, expiry;
+  function reset() {
+    request?.abort();
+    request = ready = null;
+    clearTimeout(expiry);
+    button.disabled = false;
+    note.textContent = ios ? "Choose Save Image in the share sheet." : "";
+  }
+  button.onclick = async () => {
+    stop();
+    const current = request = new AbortController();
+    const active = () => request === current && light.open && light.isConnected;
+    button.disabled = true;
+    clearTimeout(expiry);
+    const readyOnTap = !!ready;
+    let file = ready;
+    ready = null;
+    function retry() {
+      ready = file;
+      note.textContent = "Original ready. Tap " + label + " again." + (ios ? " Choose Save Image." : "");
+      expiry = setTimeout(reset, 30000);
+    }
+    try {
+      if (!file) {
+        note.textContent = "Preparing original…";
+        const {url, name} = await getOriginal();
+        if (!active()) return;
+        const response = await fetch(url, {
+          signal: current.signal, cache:"no-store", mode:"same-origin", redirect:"error"
+        });
+        if (!response.ok) throw Error();
+        const blob = await response.blob();
+        if (!active()) return;
+        const bytes = new Uint8Array(await blob.slice(0,2).arrayBuffer());
+        if (!active()) return;
+        if (bytes[0] !== 255 || bytes[1] !== 216) throw Error();
+        file = new File([blob], /\.jpe?g$/i.test(name) ? name : "photo.jpg", {type:"image/jpeg"});
+        if (!navigator.canShare({files:[file]})) throw Error();
+        if (navigator.userActivation?.isActive === false) return retry();
+      }
+      note.textContent = ios ? "Choose Save Image in the share sheet." : "";
+      await navigator.share({files:[file]});
+    } catch (error) {
+      if (!active() || error.name === "AbortError") return;
+      if (!readyOnTap && file && error.name === "NotAllowedError") return retry();
+      note.textContent = "Unable to share this photo. Try Download.";
+    } finally {
+      if (active()) button.disabled = false;
+    }
+  };
+  return reset;
+}
+
 async function guest() {
   if (!share) return (await import("./directory.mjs")).directory();
   if (!/^[a-f0-9-]{36}$/.test(share)) throw Error("Check your gallery link.");
@@ -205,6 +277,7 @@ async function guest() {
     $("#position").textContent = focus + 1 + " / " + list.length;
     $("#heart").textContent = fav.has(p.id) ? "♥" : "♡";
     $("#light-note").textContent = "";
+    resetShare?.();
   }
   $("#heart").onclick = () => {
     toggle(list[focus].id);
@@ -224,6 +297,7 @@ async function guest() {
   };
   $("#close").onclick = () => light.close();
   light.onclose = () => {
+    resetShare?.();
     stop();
     if (only) draw();
   };
@@ -267,6 +341,10 @@ async function guest() {
     img(share, p.id, "original") +
     "&sig=" +
     encodeURIComponent((await api("ticket" + route + "&p=" + p.id, {})).token);
+  const resetShare = a.downloads ? mobileShare(light, async () => {
+    const photo = list[focus];
+    return {url: await ticket(photo), name: photo.name};
+  }, stop) : null;
   if (a.downloads) {
     $("#save").onclick = safe(async () => {
       let x = document.createElement("a");
